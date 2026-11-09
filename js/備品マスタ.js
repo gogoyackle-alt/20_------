@@ -1,21 +1,72 @@
 'use strict';
 
 const EQUIPMENT_MASTER = [
-    '1.展示パネル',
-    '2.パネル脚',
-    '3.机',
-    '4.椅子',
-    '5.プロジェクター①',
-    '6.プロジェクター②',
-    '7.テレビ(ロビー)',
-    '8.テレビ(応接室)',
-    '9.DVDデッキ',
-    '10.スクリーン',
-    '11.ポータブルアンプ',
-    '12.ドラムコード①',
-    '13.ドラムコード②',
-    '14.ドラムコード③',
-    '15.マイクスタンド',
-    '16.紅白幕',
-    '99.その他'
+    {
+        equipmentId: 1,
+        name: '展示パネル',
+    },
+    {
+        equipmentId: 2,
+        name: 'パネル脚',
+    },
+    {
+        equipmentId: 3,
+        name: '机',
+    },
+    {
+        equipmentId: 4,
+        name: '椅子',
+    },
+    {
+        equipmentId: 5,
+        name: 'プロジェクター①',
+    },
+    {
+        equipmentId: 6,
+        name: 'プロジェクター②',
+    },
+    {
+        equipmentId: 7,
+        name: 'テレビ(ロビー)',
+    },
+    {
+        equipmentId: 8,
+        name: 'テレビ(応接室)',
+    },
+    {
+        equipmentId: 9,
+        name: 'DVDデッキ',
+    },
+    {
+        equipmentId: 10,
+        name: 'スクリーン',
+    },
+    {
+        equipmentId: 11,
+        name: 'ポータブルアンプ',
+    },
+    {
+        equipmentId: 12,
+        name: 'ドラムコード①',
+    },
+    {
+        equipmentId: 13,
+        name: 'ドラムコード②',
+    },
+    {
+        equipmentId: 14,
+        name: 'ドラムコード③',
+    },
+    {
+        equipmentId: 15,
+        name: 'マイクスタンド',
+    },
+    {
+        equipmentId: 16,
+        name: '紅白幕',
+    },
+    {
+        equipmentId: 99,
+        name: 'その他',
+    }
 ];

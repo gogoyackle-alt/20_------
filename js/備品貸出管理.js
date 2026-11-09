@@ -28,9 +28,10 @@ function initializeEquipments() {
     }
 
     equipments =
-        EQUIPMENT_MASTER.map(name => ({
+        EQUIPMENT_MASTER.map(item => ({
             id: crypto.randomUUID(),
-            name,
+            equipmentId: item.equipmentId,
+            name: item.name,
             status: 'available'
         }));
 
@@ -75,9 +76,8 @@ function renderEquipmentList() {
           <article class="equipment-card">
             <div class="equipment-header">
               <span class="equipment-name">
-                ${item.name}
+                ${item.equipmentId}.${item.name}
               </span>
-
               <button
                 class="delete-btn"
                 onclick="deleteEquipment(
@@ -86,7 +86,6 @@ function renderEquipmentList() {
                 備品削除
               </button>
             </div>
-
             <div class="status-area">
               <label>状態</label>
 							<select onchange="updateStatus('${item.id}',this.value)">
@@ -94,12 +93,10 @@ function renderEquipmentList() {
                   ${item.status === "available" ? "selected" : ""}>
                   利用可
                 </option>
-
                 <option value="unavailable"
                   ${item.status === "unavailable" ? "selected" : ""}>
                   利用不可
                 </option>
-
                 <option value="repair"
                   ${item.status === "repair" ? "selected" : ""}>
                   修理中
@@ -108,10 +105,8 @@ function renderEquipmentList() {
 						</div>
           </article>
         `;
-
       })
       .join('');
-
 }
 
 /* 備品追加 */
@@ -138,17 +133,12 @@ function addEquipment() {
     alert('同名の備品が既にあります');
     return;
   }
-
   equipments.push({
-
     id: crypto.randomUUID(),
-
-    name,
-
+    equipmentId: item.equipmentId,
+    name: item.name,
     status: 'available'
-
   });
-
   equipmentNameInput.value = '';
 
   saveEquipments();
@@ -193,7 +183,7 @@ function getReservationCount(equipmentName) {
 
     return reservations.filter(
       reservation =>
-        reservation.equipment ===
+        reservation.equipmentId === item.equipmentId,
         equipmentName
     ).length;
 

@@ -314,7 +314,7 @@ function renderList() {
 
   const equipmentData =
       getEquipments().map(
-          item => item.name
+          equipmentId => equipmentId
       );
 
   // 重複している備品を取得
