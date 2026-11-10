@@ -2,71 +2,71 @@
 
 const EQUIPMENT_MASTER = [
     {
-        equipmentId: 1,
+        id: 1,
         name: '展示パネル',
     },
     {
-        equipmentId: 2,
+        id: 2,
         name: 'パネル脚',
     },
     {
-        equipmentId: 3,
+        id: 3,
         name: '机',
     },
     {
-        equipmentId: 4,
+        id: 4,
         name: '椅子',
     },
     {
-        equipmentId: 5,
+        id: 5,
         name: 'プロジェクター①',
     },
     {
-        equipmentId: 6,
+        id: 6,
         name: 'プロジェクター②',
     },
     {
-        equipmentId: 7,
+        id: 7,
         name: 'テレビ(ロビー)',
     },
     {
-        equipmentId: 8,
+        id: 8,
         name: 'テレビ(応接室)',
     },
     {
-        equipmentId: 9,
+        id: 9,
         name: 'DVDデッキ',
     },
     {
-        equipmentId: 10,
+        id: 10,
         name: 'スクリーン',
     },
     {
-        equipmentId: 11,
+        id: 11,
         name: 'ポータブルアンプ',
     },
     {
-        equipmentId: 12,
+        id: 12,
         name: 'ドラムコード①',
     },
     {
-        equipmentId: 13,
+        id: 13,
         name: 'ドラムコード②',
     },
     {
-        equipmentId: 14,
+        id: 14,
         name: 'ドラムコード③',
     },
     {
-        equipmentId: 15,
+        id: 15,
         name: 'マイクスタンド',
     },
     {
-        equipmentId: 16,
+        id: 16,
         name: '紅白幕',
     },
     {
-        equipmentId: 99,
+        id: 99,
         name: 'その他',
     }
 ];
