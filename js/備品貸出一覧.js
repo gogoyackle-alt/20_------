@@ -1,4 +1,5 @@
 // 厳格モード宣言
+
 'use strict';
 
 window.addEventListener(
