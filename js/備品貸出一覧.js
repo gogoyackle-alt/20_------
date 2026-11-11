@@ -1,3 +1,4 @@
+// 厳格モード宣言
 'use strict';
 
 window.addEventListener(
@@ -11,7 +12,7 @@ const reservations = [];
 
 let editingReservationId = null;
 
-const equipmentSelect = document.getElementById('equipmentSelect');
+const equipmentIdSelect = document.getElementById('equipmentIdSelect');
 const userNameInput = document.getElementById('userName');
 const startDateTimeInput = document.getElementById('startDateTime');
 const endDateTimeInput = document.getElementById('endDateTime');
@@ -91,7 +92,7 @@ function loadReservations() {
 
 function setupEquipmentSelect() {
 
-  equipmentSelect.innerHTML = '';
+  equipmentIdSelect.innerHTML = '';
 
   const equipments =
       getEquipments();
@@ -101,7 +102,7 @@ function setupEquipmentSelect() {
     const option =
       document.createElement('option');
 
-    option.value = item.name;
+    option.value = item.id;
     option.textContent = item.name;
 
     if (item.status !== 'available') {
@@ -118,7 +119,7 @@ function setupEquipmentSelect() {
         `${item.name}（${statusLabel}）`;
     }
 
-    equipmentSelect.appendChild(option);
+    equipmentIdSelect.appendChild(option);
   });
 }
 
@@ -149,13 +150,13 @@ function hasOverlap(current, other) {
 
 function getOverlapInfo(
   reservation,
-  equipmentName
+  equipmentId
 ) {
   const overlapReservation =
     reservations.find(
       (item) =>
         item !== reservation &&
-        item.equipment === equipmentName &&
+        item.equipmentId === equipmentId &&
         hasOverlap(reservation, item)
     );
 
@@ -193,9 +194,9 @@ function getOverlapInfo(
   };
 }
 
-function getReservationPriority(reservation, equipmentName) {
+function getReservationPriority(reservation, equipmentId) {
   const sameEquipmentReservations = reservations.filter(
-    (item) => item.equipment === equipmentName
+    (item) => item.equipmentId === equipmentId
   );
 
   const earlier = sameEquipmentReservations.filter((item) => {
@@ -227,12 +228,12 @@ function getReservationPriority(reservation, equipmentName) {
 
 function getOverlapMemo(
   reservation,
-  equipmentName
+  equipmentId
 ) {
   const overlapInfo =
     getOverlapInfo(
       reservation,
-      equipmentName
+      equipmentId
     );
 
   if (!overlapInfo) {
@@ -312,16 +313,13 @@ function renderList() {
 
   summaryCount.textContent = String(reservations.length);
 
-  const equipmentData =
-      getEquipments().map(
-          equipmentId => equipmentId
-      );
+  const equipmentData = getEquipments();
 
   // 重複している備品を取得
-  const duplicateEquipments = equipmentData.filter((equipmentName) => {
+  const duplicateEquipments = equipmentData.filter((equipmentData) => {
 
     const itemReservations = reservations.filter(
-      reservation => reservation.equipment === equipmentName
+      reservation => reservation.equipmentId === equipmentData.id
     );
 
     return itemReservations.some((reservation) => {
@@ -351,12 +349,12 @@ function renderList() {
 
     const duplicateDetails =
       duplicateEquipments.map(
-        (equipmentName) => {
+        (equipmentId) => {
 
           const itemReservations =
             reservations.filter(
               reservation =>
-                reservation.equipment === equipmentName
+                reservation.equipmentId === equipmentId
             );
 
           const overlaps = [];
@@ -401,7 +399,7 @@ function renderList() {
 
                     overlaps.push(
                       `
-                      ● ${equipmentName}<br>
+                      ● ${getEquipmentName(equipmentId)}<br>
                       ${reservation.borrower}
                       ⇔
                       ${other.borrower}<br>
@@ -438,10 +436,10 @@ function renderList() {
   }
 
   const items = equipmentData.map(
-    (equipmentName) => {
+    (equipment) => {
       const itemReservations = reservations.filter(
             reservation =>
-              reservation.equipment === equipmentName
+              reservation.equipmentId === equipment.id
           )
           .sort(
             (a,b)=>
@@ -450,7 +448,7 @@ function renderList() {
       return `
       <article class="equipment-card">
         <div class="equipment-header">
-          <h3>${equipmentName}</h3>
+          <h3>${equipment.name}</h3>
           <span class="equipment-badge">${itemReservations.length}件</span>
         </div>
 
@@ -474,10 +472,9 @@ function renderList() {
 
                       const priority =
                         getReservationPriority(
-                          reservation,
-                          equipmentName
+                            reservation,
+                            equipment.id
                         );
-
                       const rowClass =
                         priority === 'earlier'
                           ? 'priority-earlier'
@@ -503,8 +500,8 @@ function renderList() {
                           <td class="memo-cell">
 
                             ${getOverlapMemo(
-                              reservation,
-                              equipmentName
+                                reservation,
+                                equipment.id
                             )}
 
                             <div class="action-buttons">
@@ -512,7 +509,7 @@ function renderList() {
                               <button
                                 type="button"
                                 class="edit-btn"
-                                onclick="editReservation('${reservation.id}')"
+                                onclick="editReservation('${reservation.reservationId}')"
                               >
                                 予約編集
                               </button>
@@ -520,7 +517,7 @@ function renderList() {
                               <button
                                 type="button"
                                 class="delete-btn"
-                                onclick="deleteReservation('${reservation.id}')"
+                                onclick="deleteReservation('${reservation.reservationId}')"
                               >
                                 予約取消
                               </button>
@@ -547,21 +544,21 @@ function renderList() {
   equipmentList.innerHTML = items.join('');
 }
 
-function editReservation(id) {
+function editReservation(reservationId) {
 
   const reservation =
     reservations.find(
-      item => item.id === id
+      item => item.reservationId === reservationId
     );
 
   if (!reservation) {
     return;
   }
 
-  editingReservationId = id;
+  editingReservationId = reservation.reservationId;
 
-  equipmentSelect.value =
-    reservation.equipment;
+  equipmentIdSelect.value =
+    reservation.equipmentId;
 
   userNameInput.value =
     reservation.borrower;
@@ -581,12 +578,12 @@ function editReservation(id) {
   });
 }
 
-function deleteReservation(id) {
+function deleteReservation(reservationId) {
 
   const index =
     reservations.findIndex(
       reservation =>
-        reservation.id === id
+        reservation.reservationId === reservationId
     );
 
   if (index === -1) {
@@ -604,8 +601,9 @@ function deleteReservation(id) {
 }
 
 function addReservation() {
-  const equipment =
-    equipmentSelect.value;
+
+  const equipmentId =
+    equipmentIdSelect.value;
 
   const borrower =
     userNameInput.value.trim() ||
@@ -617,7 +615,7 @@ function addReservation() {
   const endDateTime =
     endDateTimeInput.value;
 
-  if (!canReserve(equipment)) {
+  if (!canReserve(equipmentId)) {
 
     alert(
       'この備品は現在貸出できません。'
@@ -662,13 +660,13 @@ function addReservation() {
     const reservation =
       reservations.find(
         item =>
-          item.id === editingReservationId
+          item.reservationId === editingReservationId
       );
 
     if (reservation) {
 
-      reservation.equipment =
-        equipment;
+      reservation.equipmentId =
+        equipmentId;
 
       reservation.borrower =
         borrower;
@@ -688,8 +686,8 @@ function addReservation() {
   } else {
 
     reservations.push({
-      id: crypto.randomUUID(),
-      equipment,
+      reservationId: crypto.randomUUID(),
+      equipmentId: equipmentId,
       borrower,
       startDateTime,
       endDateTime
@@ -701,22 +699,33 @@ function addReservation() {
   saveReservations();
 
   // 備品選択だけ初期化
-  equipmentSelect.selectedIndex = 0;
+  equipmentIdSelect.selectedIndex = 0;
 
   renderList();
 }
 
-function canReserve(equipmentName) {
-
+function canReserve(equipmentId) {
     const equipment =
         getEquipments().find(
-            item => item.name === equipmentName
+            item => item.id === equipmentId
         );
 
     return (
         equipment &&
         equipment.status === 'available'
     );
+}
+
+function getEquipmentName(equipmentId) {
+    const equipments = getEquipments();
+ 
+    const equipment = equipments.find(
+        item => item.id === equipmentId
+    );
+ 
+    return equipment
+        ? equipment.name
+        : '削除済備品';
 }
 
 addBtn.addEventListener(

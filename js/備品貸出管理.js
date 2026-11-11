@@ -1,10 +1,10 @@
 'use strict';
 
 const equipmentIdInput =
-    document.getElementById('master');
+    document.getElementById('equipmentId');
 
 const equipmentNameInput =
-    document.getElementById('masterName');
+    document.getElementById('equipmentName');
 
 const addBtn =
     document.querySelector('.add-btn');
@@ -32,9 +32,8 @@ function initializeEquipments() {
 
     equipments =
         EQUIPMENT_MASTER.map(item => ({
-            id: crypto.randomUUID(),
-            masterId: item.id,
-            masterName: item.name,
+            id: item.id,
+            name: item.name,
             status: 'available'
         }));
 
@@ -78,52 +77,37 @@ function renderEquipmentList() {
     equipmentList.innerHTML =
         equipments
             .map(item => {
-
                 return `
                     <article class="equipment-card">
-
                         <div class="equipment-header">
-
                             <span class="equipment-name">
-                                ${item.masterId}. ${item.masterName}
+                                ${item.id}. ${item.name}
                             </span>
-
                             <button
                                 class="delete-btn"
                                 onclick="deleteEquipment('${item.id}')">
                                 備品削除
                             </button>
-
                         </div>
-
                         <div class="status-area">
-
                             <label>状態</label>
-
                             <select onchange="updateStatus('${item.id}', this.value)">
-
                                 <option value="available"
                                     ${item.status === 'available' ? 'selected' : ''}>
                                     利用可
                                 </option>
-
                                 <option value="unavailable"
                                     ${item.status === 'unavailable' ? 'selected' : ''}>
                                     利用不可
                                 </option>
-
                                 <option value="repair"
                                     ${item.status === 'repair' ? 'selected' : ''}>
                                     修理中
                                 </option>
-
                             </select>
-
                         </div>
-
                     </article>
                 `;
-
             })
             .join('');
 
@@ -132,13 +116,13 @@ function renderEquipmentList() {
 /* 備品追加 */
 function addEquipment() {
 
-    const masterId =
+    const equipmentId =
         equipmentIdInput.value.trim();
 
-    const masterName =
+    const equipmentName =
         equipmentNameInput.value.trim();
 
-    if (!masterName) {
+    if (!equipmentName) {
 
         alert(
             '備品名を入力してください。'
@@ -149,28 +133,21 @@ function addEquipment() {
 
     if (
         equipments.some(
-            item =>
-                item.masterName === masterName
+            item => item.name === equipmentName
+            )
         )
-    ) {
-
+    {
         alert(
             '同名の備品が既にあります'
         );
-
         return;
-
     }
 
     equipments.push({
-
-        id: crypto.randomUUID(),
-        masterId: masterId,
-        masterName: masterName,
+        id: equipmentId,
+        name: equipmentName,
         status: 'available'
-
     });
-
     equipmentIdInput.value = '';
     equipmentNameInput.value = '';
 
@@ -201,7 +178,7 @@ function updateStatus(id, status) {
 }
 
 /* 予約件数取得 */
-function getReservationCount(masterId) {
+function getReservationCount(equipmentId) {
 
     const reservationData =
         localStorage.getItem(
@@ -220,7 +197,7 @@ function getReservationCount(masterId) {
         return reservations.filter(
             reservation =>
                 String(reservation.equipmentId) ===
-                String(masterId)
+                String(equipmentId)
         ).length;
 
     } catch (error) {
@@ -237,7 +214,7 @@ function getReservationCount(masterId) {
 }
 
 /* 予約情報取得 */
-function getReservationInfo(masterId) {
+function getReservationInfo(equipmentId) {
 
     const reservationData =
         localStorage.getItem(
@@ -257,7 +234,7 @@ function getReservationInfo(masterId) {
             .filter(
                 reservation =>
                     String(reservation.equipmentId) ===
-                    String(masterId)
+                    String(equipmentId)
             )
             .map(
                 reservation => ({
@@ -290,56 +267,44 @@ function deleteEquipment(id) {
         equipments.find(
             item => item.id === id
         );
-
     if (!equipment) {
         return;
     }
-
     const reservationCount =
         getReservationCount(
-            equipment.masterId
+            equipment.id
         );
-
     const reservationInfo =
         getReservationInfo(
-            equipment.masterId
+            equipment.id
         );
-
     if (reservationCount > 0) {
-
         const reservationList =
             reservationInfo
                 .map(item =>
                     `・${item.borrower}
-${formatDateTime(item.startDateTime)}
-～ ${formatDateTime(item.endDateTime)}`
+                       ${formatDateTime(item.startDateTime)}
+                    ～ ${formatDateTime(item.endDateTime)}`
                 )
                 .join('\n\n');
-
         alert(
-            `「${equipment.masterName}」には${reservationCount}件の予約が登録されているため削除できません。\n\n` +
+            `「${equipment.name}」には${reservationCount}件の予約が登録されているため削除できません。\n\n` +
             `予約一覧:\n\n${reservationList}\n\n` +
             '予約者へ事情を説明し、\n' +
             '予約変更または取消を行ってください。'
         );
-
         return;
-
     }
-
     if (!confirm('削除しますか？')) {
         return;
     }
-
     const index =
         equipments.findIndex(
             item => item.id === id
-        );
-
+    );
     if (index === -1) {
         return;
     }
-
     equipments.splice(
         index,
         1

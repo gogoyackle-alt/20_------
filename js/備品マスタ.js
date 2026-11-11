@@ -2,71 +2,88 @@
 
 const EQUIPMENT_MASTER = [
     {
-        id: 1,
+        id: 'EQ001',
         name: '展示パネル',
+        available: true
     },
     {
-        id: 2,
+        id: 'EQ002',
         name: 'パネル脚',
-    },
+        available: true
+        },
     {
-        id: 3,
+        id: 'EQ003',
         name: '机',
+        available: true
     },
     {
-        id: 4,
+        id: 'EQ004',
         name: '椅子',
+        available: true
     },
     {
-        id: 5,
+        id: 'EQ005',
         name: 'プロジェクター①',
+        available: false
     },
     {
-        id: 6,
+        id: 'EQ006',
         name: 'プロジェクター②',
+        available: true
     },
     {
-        id: 7,
+        id: 'EQ007',
         name: 'テレビ(ロビー)',
+        available: true
     },
     {
-        id: 8,
+        id: 'EQ008',
         name: 'テレビ(応接室)',
+        available: true
     },
     {
-        id: 9,
+        id: 'EQ009',
         name: 'DVDデッキ',
+        available: true
     },
     {
-        id: 10,
+        id: 'EQ010',
         name: 'スクリーン',
+        available: true
     },
     {
-        id: 11,
+        id: 'EQ011',
         name: 'ポータブルアンプ',
+        available: true
     },
     {
-        id: 12,
+        id: 'EQ012',
         name: 'ドラムコード①',
+        available: true
     },
     {
-        id: 13,
+        id: 'EQ013',
         name: 'ドラムコード②',
+        available: true
     },
     {
-        id: 14,
+        id: 'EQ014',
         name: 'ドラムコード③',
+        available: true
     },
     {
-        id: 15,
+        id: 'EQ015',
         name: 'マイクスタンド',
+        available: true
     },
     {
-        id: 16,
+        id: 'EQ016',
         name: '紅白幕',
+        available: true
     },
     {
-        id: 99,
+        id: 'EQ099',
         name: 'その他',
+        available: true
     }
 ];
