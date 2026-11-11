@@ -1,93 +1,124 @@
 <!doctype html>
 <html lang="ja">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8" >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="備品の貸出予約一覧" >
+    <meta name="keywords" content="長洲町生涯学習課, 備品貸出予約一覧" >
     <title>備品貸出予約一覧</title>
-    <meta name="description" content="備品の貸出予約一覧" />
-    <meta name="keywords" content="長洲町生涯学習課, 備品貸出予約一覧" />
-    <link rel="stylesheet" href="./css/備品貸出一覧.css" />
+    <link rel="stylesheet" href="./css/備品貸出一覧.css" >
   </head>
   <body>
+
+    <!-- ヘッダー -->
     <header>
-      <div class="left-clear-box">
-        <h2>備品利用者様</h2>
-      </div>
-      <div class="center-clear-box">
-        <h1>備品の貸出予約一覧</h1>
-      </div>
+        <div class="left-clear-box">
+            <p>生涯学習課</p>
+        </div>
+        <div class="center-clear-box">
+            <p class="header-subtitle">備品予約システム</p>
+            <h1>備品貸出予約一覧</h1>
+        </div>
+        <div class="right-clear-box">
+            <span id="currentMonth"></span>
+        </div>
     </header>
 
-    <main>
-      <section class="control-panel" aria-label="貸出入力">
+    <!-- 入力エリア -->
+    <section class="control-panel">
+        <h2>予約登録</h2>
+        <p class="guide">利用する備品と日時を入力して「予約を追加」を押してください。</p>
         <div class="field">
-          <label for="equipmentIdSelect">貸出備品</label>
-          <select id="equipmentIdSelect" aria-label="貸出備品"></select>
+            <label for="equipmentIdSelect">
+                予約する備品
+            </label>
+            <select id="equipmentIdSelect" required>
+                <option value="">選択してください</option>
+            </select>
         </div>
         <div class="field">
-          <label for="userName">借用者名</label>
-          <select id="userName" aria-label="借用者名">
-            <option value="生涯学習課">生涯学習課</option>
-            <option value="総務課">総務課</option>
-            <option value="危機管理対策室">危機管理対策室</option>
-            <option value="まちづくり課">まちづくり課</option>
-            <option value="住民環境課">住民環境課</option>
-            <option value="子育て支援課">子育て支援課</option>
-            <option value="福祉介護課">福祉介護課</option>
-            <option value="健康づくり課">健康づくり課</option>
-            <option value="税務課">税務課</option>
-            <option value="建設課">建設課</option>
-            <option value="農林水産課">農林水産課</option>
-            <option value="上水道課">上水道課</option>
-            <option value="下水道課">下水道課</option>
-            <option value="学校教育課">学校教育課</option>
-          </select>
+            <label for="department">
+                利用部署
+            </label>
+            <select id="department" required aria-label="利用部署">
+              <option value="">選択してください</option>
+              <option value="生涯学習課">生涯学習課</option>
+              <option value="総務課">総務課</option>
+              <option value="危機管理対策室">危機管理対策室</option>
+              <option value="まちづくり課">まちづくり課</option>
+              <option value="住民環境課">住民環境課</option>
+              <option value="子育て支援課">子育て支援課</option>
+              <option value="福祉介護課">福祉介護課</option>
+              <option value="健康づくり課">健康づくり課</option>
+              <option value="税務課">税務課</option>
+              <option value="建設課">建設課</option>
+              <option value="農林水産課">農林水産課</option>
+              <option value="上水道課">上水道課</option>
+              <option value="下水道課">下水道課</option>
+              <option value="学校教育課">学校教育課</option>
+            </select>
         </div>
         <div class="field">
-          <label for="startDateTime">借用開始日時</label>
-          <input id="startDateTime" type="datetime-local" step="600" />
+            <label for="startDateTime">利用開始日時</label>
+            <input
+                type="datetime-local"
+                id="startDateTime"
+                required>
         </div>
         <div class="field">
-          <label for="endDateTime">借用終了日時</label>
-          <input id="endDateTime" type="datetime-local"  step="600" />
+            <label for="endDateTime">利用終了日時</label>
+            <input
+                type="datetime-local"
+                id="endDateTime"
+                required>
+        </div>
+        <div class="field">
+            <label for="memo">備考</label>
+            <textarea
+                id="memo"
+                rows="3"
+                maxlength="200"></textarea>
         </div>
         <div class="toolbar">
-          <button id="addBtn" type="button">
-            ＋ 予約を追加
-          </button>
-          <button id="printBtn" type="button" class="print-btn">
-            🖨 印刷
-          </button>
+            <button id="addBtn">予約を追加</button>
+            <button id="printBtn" class="print-btn">印刷</button>
         </div>
-      </section>
+    </section>
 
-      <section class="summary-section">
-        <h2 class="summary-label">
-          備品貸出予約一覧
-        </h2>
+    <!-- 集計表示 -->
+    <section class="summary-section">
+        <h2 class="summary-label">予約状況</h2>
         <div class="summary-meta">
-          <span>登録件数: <strong id="summaryCount">0</strong>件</span>
+            <span id="reservationCount">0件</span>
+                ／重複備品：
+            <span id="summaryUser">0</span>件
         </div>
         <div class="duplicate-summary">
-          <span>
-            予約重複備品：
-            <strong id="summaryUser">0件</strong>
-          </span>
-
-          <div id="duplicateList" class="duplicate-list">
-            なし
-          </div>
+            <strong>利用期間が重なっている備品</strong>
+            <div
+                id="duplicateList"
+                class="duplicate-list"
+                aria-live="polite">
+                なし
+            </div>
         </div>
-      </section>
-
-      <section id="equipmentList" class="equipment-list" aria-live="polite"></section>
-    </main>
-
+    </section>
+    <!-- 備品一覧 -->
+    <section>
+        <h2>予約一覧</h2>
+        <div
+            id="equipmentList"
+            class="equipment-list"
+            aria-live="polite">
+        </div>
+    </section>
+    <!-- フッター -->
     <footer>
-      <div class="right-clear-box">
-        <h3>生涯学習課 内線：372,371,370</h3>
-      </div>
+        <p>
+            お問い合わせ：生涯学習課
+            （内線 370・371・372）
+        </p>
     </footer>
-
-    <script src="./js/備品貸出一覧.js"></script>
-  </body>
+    <script src="./css/備品貸出一覧.js"></script>
+</body>
 </html>
