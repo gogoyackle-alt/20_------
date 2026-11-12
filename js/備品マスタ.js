@@ -1,89 +1,98 @@
+// 厳格モード宣言
 'use strict';
+
+/* 備品マスタ構造
+*{
+*  id: "EQ001",
+*  name: "...",
+*   status: "available", "repair", "unavailable"
+*}
+*/
 
 const EQUIPMENT_MASTER = [
     {
         id: 'EQ001',
         name: '展示パネル',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ002',
         name: 'パネル脚',
-        available: true
-        },
+        status: 'available'
+    },
     {
         id: 'EQ003',
         name: '机',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ004',
         name: '椅子',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ005',
         name: 'プロジェクター①',
-        available: false
+        status: 'unavailable'
     },
     {
         id: 'EQ006',
         name: 'プロジェクター②',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ007',
         name: 'テレビ(ロビー)',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ008',
         name: 'テレビ(応接室)',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ009',
         name: 'DVDデッキ',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ010',
         name: 'スクリーン',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ011',
         name: 'ポータブルアンプ',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ012',
         name: 'ドラムコード①',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ013',
         name: 'ドラムコード②',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ014',
         name: 'ドラムコード③',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ015',
         name: 'マイクスタンド',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ016',
         name: '紅白幕',
-        available: true
+        status: 'available'
     },
     {
         id: 'EQ099',
         name: 'その他',
-        available: true
+        status: 'available'
     }
 ];

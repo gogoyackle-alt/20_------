@@ -29,22 +29,34 @@ const equipmentList = document.getElementById('equipmentList');
 const addBtn = document.getElementById('addBtn');
 const printBtn = document.getElementById('printBtn');
 const duplicateList =  document.getElementById('duplicateList');
-const EQUIPMENT_MASTER_KEY = 'equipmentMaster';
+const EQUIPMENT_STORAGE_KEY = 'equipmentMaster';
 
+//一時的に使用
+function getEquipments() {
+    return EQUIPMENT_MASTER;
+}
+
+/*一時的に回避→設計ミスかも
+//備品マスタをローカルストレージから取得する
 function getEquipments() {
 
-  const data = localStorage.getItem(EQUIPMENT_MASTER_KEY);
+  const data =
+    localStorage.getItem(EQUIPMENT_STORAGE_KEY);
 
   if (!data) return [];
+
   return JSON.parse(data);
 
 }
+*/
 
-function getAvailableEquipments() {
-    return getEquipments().filter(
-        item => item.status === 'available'
-    );
-}
+/*誰からも呼ばれていないので削除予定
+*function getAvailableEquipments() {
+*    return getEquipments().filter(
+*        item => item.status === 'available'
+*    );
+*}
+*/
 
 function saveReservations() {
   localStorage.setItem(
@@ -67,8 +79,8 @@ function loadReservations() {
     const parsedData = JSON.parse(savedData);
 
     parsedData.forEach(item => {
-      if (!item.id) {
-        item.id = crypto.randomUUID();
+      if (!item.reservationId) {
+          item.reservationId = crypto.randomUUID();
       }
       reservations.push(item);
     });
@@ -82,8 +94,13 @@ function loadReservations() {
 
 function setupEquipmentSelect() {
 
-  equipmentIdSelect.innerHTML = '';
+  equipmentIdSelect.innerHTML = '<option value="">選択してください</option>';
   const equipments = getEquipments();
+
+  /*debug用
+  console.log(equipments);
+  console.log(Array.isArray(equipments));
+  */
 
   equipments.forEach(item => {
 
@@ -256,9 +273,9 @@ function renderList() {
   const equipmentData = getEquipments();
 
   // 重複している備品を取得
-  const duplicateEquipments = equipmentData.filter((equipmentData) => {
+  const duplicateEquipments = equipmentData.filter((equipment) => {
     const itemReservations = reservations.filter(reservation =>
-      reservation.equipmentId === equipmentData.id
+      reservation.equipmentId === equipment.id
     );
     return itemReservations.some((reservation) => {
       return itemReservations.some((other) => {
@@ -268,20 +285,22 @@ function renderList() {
   });
 
   // 件数表示
-  summaryUser.textContent = `${duplicateEquipments.length}件`;
+  summaryUser.textContent = `${duplicateEquipments.length}`;
 
-  // 備品名一覧表示
+  // 予約備品名一覧表示
+  let duplicateDetails = [];
+
   if (duplicateEquipments.length === 0) {
     if (duplicateList) {
       duplicateList.textContent = 'なし';
     }
   } else {
-    const duplicateDetails = duplicateEquipments.map((equipmentId) => {
+    duplicateDetails = duplicateEquipments.map((equipment) => {
       const itemReservations = reservations.filter(reservation =>
-        reservation.equipmentId === equipmentId
-    );
-    const overlaps = [];
-    itemReservations.forEach((reservation, index) => {
+        reservation.equipmentId === equipment.id
+      );
+      const overlaps = [];
+      itemReservations.forEach((reservation, index) => {
         itemReservations
           .slice(index + 1)
           .forEach((other) => {
@@ -295,7 +314,7 @@ function renderList() {
                 new Date(other.endDateTime).getTime()));
               overlaps.push(
                   `
-                  ● ${getEquipmentName(equipmentId)}<br>
+                  ● ${getEquipmentName(equipment.id)}<br>
                   ${reservation.borrower}⇔${other.borrower}<br>
                   (${formatDateTime(overlapStart)}～${formatDateTime(overlapEnd)})
                   `
@@ -305,17 +324,20 @@ function renderList() {
         });
       return overlaps.join('<br><br>');
     });
-  if (duplicateList) {
-    duplicateList.innerHTML = duplicateDetails.join('<br>');
-  }
-  if (reservations.length === 0) {
-    equipmentList.innerHTML = `
-      <article class="equipment-card empty-card">
-        <h3>予約はまだありません</h3>
-        <p>上のフォームから備品を選んで、開始日時と終了日時を指定してください。</p>
-      </article>
-    `;
-    return;
+    if (duplicateList) {
+      duplicateList.innerHTML = duplicateDetails.join('<br>');
+    }
+
+    // 備品名一覧表示
+    if (reservations.length === 0) {
+      equipmentList.innerHTML = `
+        <article class="equipment-card empty-card">
+          <h3>予約はまだありません</h3>
+          <p>上のフォームから備品を選んで、開始日時と終了日時を指定してください。</p>
+        </article>
+      `;
+      return;
+    }
   }
 
   const items = equipmentData.map(
@@ -419,6 +441,9 @@ function deleteReservation(reservationId) {
   if (index === -1) {
     return;
   }
+  if (!confirm('この予約を取消しますか？')) {
+    return;
+  }
   reservations.splice(index, 1);
   saveReservations();
   renderList();
@@ -462,7 +487,6 @@ function addReservation() {
       );
 
   if (reservation) {
-      reservation.reservationId = crypto.randomUUID();
       reservation.equipmentId = equipmentId;
       reservation.borrower = borrower;
       reservation.startDateTime = startDateTime;
@@ -514,7 +538,7 @@ setDefaultDateTime();
 renderList();
 
 window.editReservation = editReservation;
-window.deleteReservation = deleteReservation;}
+window.deleteReservation = deleteReservation;
 document.getElementById('currentMonth').textContent =
   new Intl.DateTimeFormat(
       'ja-JP',
@@ -522,4 +546,4 @@ document.getElementById('currentMonth').textContent =
           year: 'numeric',
           month: 'long'
       }
-  ).format(new Date());
+  ).format(new Date())
