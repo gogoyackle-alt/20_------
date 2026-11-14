@@ -102,9 +102,20 @@ section h2{
    Control Panel
 ========================= */
 .control-panel{
-    display:flex;
-    flex-direction:column;
+    display:grid;
+    grid-template-columns:
+        1.5fr
+        1fr
+        1.2fr
+        1.2fr;
     gap:16px;
+    align-items:end;
+}
+
+.control-panel h2,
+.control-panel .guide,
+.control-panel .toolbar{
+    grid-column:1 / -1;
 }
 
 .field{
@@ -117,25 +128,10 @@ section h2{
     margin-bottom:6px;
 }
 
-.field input,
-.field select,
-.field textarea{
-    width:100%;
-    padding:10px 12px;
-
-    border:1px solid var(--border);
-    border-radius:6px;
-
-    font-size:1rem;
+/* 備考だけ次の行全体を使用 */
+.memo-field{
+    grid-column:1 / -1;
 }
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus{
-    outline:none;
-    border-color:var(--primary);
-}
-
 /* =========================
    Buttons
 ========================= */
@@ -257,60 +253,36 @@ button{
    Reservation Table
 ========================= */
 .reservation-table{
+    table-layout: fixed;
     width:100%;
-    border-collapse:collapse;
 }
 
-.reservation-table th{
-    background:#eef4fb;
-
-    padding:12px;
-    text-align:left;
-
-    border-bottom:2px solid var(--border);
-}
-
+.reservation-table th,
 .reservation-table td{
-    padding:12px 10px;
-    border-bottom:1px solid var(--border);
+    vertical-align: top;
 }
 
-.reservation-table tbody tr:hover{
-    background:#f8fbff;
+.reservation-table th:nth-child(1),
+.reservation-table td:nth-child(1){
+    width:120px;
 }
 
-.priority-earlier td{
-    background:var(--priority-earlier-bg);
-    color:var(--priority-earlier-text);
+.reservation-table th:nth-child(2),
+.reservation-table td:nth-child(2),
+.reservation-table th:nth-child(3),
+.reservation-table td:nth-child(3){
+    width:180px;
 }
 
-.priority-later td{
-    background:var(--priority-later-bg);
-    color:var(--priority-later-text);
-}
-
-/* =========================
-   Memo Cell
-========================= */
 .memo-cell{
-    min-width:200px;
-    white-space:pre-wrap;
+    min-width:300px;
+    white-space:normal;
     word-break:break-word;
 }
 
-/* =========================
-   Action Buttons
-========================= */
-.action-buttons{
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
+.action-cell{
+    width:170px;
 }
-
-.action-buttons button{
-    min-width:70px;
-}
-
 /* =========================
    Empty Data
 ========================= */

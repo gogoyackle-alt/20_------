@@ -72,7 +72,9 @@
                 id="endDateTime"
                 required>
         </div>
-        <div class="field">
+        <!--変更前
+        変更前-->
+        <div class="field memo-field">
             <label for="memo">備考</label>
             <textarea
                 id="memo"
@@ -89,9 +91,10 @@
     <section class="summary-section">
         <h2 class="summary-label">予約状況</h2>
         <div class="summary-meta">
+                  予約申請：
             <span id="reservationCount">0</span>件
                 ／重複備品：
-            <span id="summaryUser">0</span>件
+            <span id="duplicateItemCount">0</span>件
         </div>
         <div class="duplicate-summary">
             <strong>利用期間が重なっている備品</strong>
@@ -103,7 +106,7 @@
             </div>
         </div>
     </section>
-    <!-- 備品一覧 -->
+    <!-- 予約一覧 -->
     <section>
         <h2>予約一覧</h2>
         <div
