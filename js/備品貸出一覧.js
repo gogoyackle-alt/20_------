@@ -165,51 +165,46 @@ function getOverlapInfos(reservation, equipmentId) {
       hasOverlap(reservation, item)
     )
     .map((item) => {
-
       const overlapStart = new Date(
         Math.max(
           new Date(reservation.startDateTime).getTime(),
           new Date(item.startDateTime).getTime()
         )
       );
-
       const overlapEnd = new Date(
         Math.min(
           new Date(reservation.endDateTime).getTime(),
           new Date(item.endDateTime).getTime()
         )
       );
-
       return {
         department: item.department,
         overlapStart,
         overlapEnd
       };
     })
-    .sort((a, b) => {
-
+  .sort((a, b) => {
       const startDiff =
-        a.overlapStart.getTime() -
-        b.overlapStart.getTime();
-
+          new Date(a.startDateTime) -
+          new Date(b.startDateTime);
+  
       if (startDiff !== 0) {
-        return startDiff;
+          return startDiff;
       }
-
+  
       const endDiff =
-        a.overlapEnd.getTime() -
-        b.overlapEnd.getTime();
-
+          new Date(a.endDateTime) -
+          new Date(b.endDateTime);
+  
       if (endDiff !== 0) {
-        return endDiff;
+          return endDiff;
       }
-
+  
       return a.department.localeCompare(
-        b.department,
-        'ja'
+          b.department,
+          'ja'
       );
-    });
-
+  })
   return overlapInfos;
 }
 
@@ -395,7 +390,20 @@ function renderList() {
     (equipment) => {const itemReservations = reservations.filter(
       reservation => reservation.equipmentId === equipment.id
     )
-    .sort((a,b)=>new Date(a.startDateTime) - new Date(b.startDateTime));
+    .sort((a, b) => {
+        const startDiff = new Date(a.startDateTime) - new Date(b.startDateTime);
+        if (startDiff !== 0) {
+            return startDiff;
+        }
+        const endDiff = new Date(a.endDateTime) - new Date(b.endDateTime);
+        if (endDiff !== 0) {
+            return endDiff;
+        }
+        return a.department.localeCompare(
+            b.department,
+            'ja'
+        );
+    })
 
     let previousDepartment = null;
 
@@ -413,6 +421,7 @@ function renderList() {
               <th>開始日時</th>
               <th>終了日時</th>
               <th>備考</th>
+              <th>操作</th>
             </tr>
           </thead>
           <tbody>
@@ -441,26 +450,33 @@ function renderList() {
                       ${getOverlapMemo(reservation,equipment.id)}
                     </td>
                     <td class="action-cell">
-                      <button
-                        type="button"
-                        class="edit-btn"
-                        onclick="editReservation('${reservation.reservationId}')"
-                      >
-                        予約変更
-                      </button>
-                      <button
-                        type="button"
-                        class="delete-btn"
-                        onclick="deleteReservation('${reservation.reservationId}')"
-                      >
-                        予約取消
-                      </button>
+                      <div class="action-buttons">
+                        <button
+                          type="button"
+                          class="edit-btn"
+                          onclick="editReservation('${reservation.reservationId}')">
+                          予約変更
+                        </button>
+
+                        <button
+                          type="button"
+                          class="delete-btn"
+                          onclick="deleteReservation('${reservation.reservationId}')">
+                          予約取消
+                        </button>
+                      </div>
                     </td>
                   </tr>
                   `;
                 })
               .join('')
-            : '<tr><td colspan="4">予約なし</td></tr>'
+            : `
+            <tr>
+              <td colspan="5" class="empty-message">
+                この備品の予約はありません
+              </td>
+            </tr>
+            `
           }
           </tbody>
         </table>
@@ -469,7 +485,14 @@ function renderList() {
     `;
     }
   );
-  equipmentList.innerHTML = items.join('');
+
+  // 備品名一覧表示
+  if (equipmentList) {
+    equipmentList.innerHTML = items.join('');
+  }else {
+    console.error('equipmentList要素が見つかりません。');
+  }
+
 }
 
 /* 予約変更
