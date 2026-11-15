@@ -306,6 +306,14 @@ button:active{
     min-width:220px;
     word-break:break-word;
 }
+.warning-icon {
+    color: #f0ad00;
+    font-weight: bold;
+}
+.adjust-department {
+    color: #dc3545;
+    font-weight: bold;
+}
 /* 操作列 */
 .action-cell{
     width:1%;

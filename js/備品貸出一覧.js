@@ -259,11 +259,11 @@ function getOverlapMemo(reservation, equipmentId) {
     return '✅ 利用予定';
   }
 
-  let html = `⚠ 重複 ${overlapInfos.length}件<br>`;
+  let html = `<span class="warning-icon">⚠</span> 重複 ${overlapInfos.length}件<br>`;
 
   overlapInfos.forEach((item) => {
     html += `<br>
-      ・${item.department}と重複している日時<br>
+      ・⇔<span class="adjust-department">${item.department}</span>と重複している日時<br>
       ${formatDateTime(item.overlapStart)}
       ～${formatDateTime(item.overlapEnd)}<br>
     `;
@@ -341,6 +341,7 @@ function renderList() {
       duplicateList.textContent = 'なし';
     }
   } else {
+    /*
     duplicateDetails = duplicateEquipments.map((equipment) => {
       const itemReservations = reservations.filter(reservation =>
         reservation.equipmentId === equipment.id
@@ -370,9 +371,43 @@ function renderList() {
         });
       return overlaps.join('<br>');
     });
+    ↓
+    ↓
+    */
+
+duplicateDetails = duplicateEquipments.map((equipment) => {
+  const itemReservations = reservations.filter(
+    reservation => reservation.equipmentId === equipment.id
+  );
+
+  const overlaps = [];
+
+  itemReservations.forEach((reservation, index) => {
+    itemReservations
+      .slice(index + 1)
+      .forEach((other) => {
+        if (hasOverlap(reservation, other)) {
+
+          const pair = [
+            reservation.department,
+            other.department
+          ]
+            .sort((a, b) => a.localeCompare(b, 'ja'))
+            .join('⇔');
+
+          overlaps.push(pair);
+        }
+      });
+  });
+
+  return `● ${getEquipmentName(equipment.id)}（${[...new Set(overlaps)].join('、')}）`;
+});
+
     if (duplicateList) {
       duplicateList.innerHTML = duplicateDetails.join('<br>');
-    }
+    }else {
+      console.error('duplicateList要素が見つかりません。');
+    } 
 
     // 備品名一覧表示
     if (reservations.length === 0) {
