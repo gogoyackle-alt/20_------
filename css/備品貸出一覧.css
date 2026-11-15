@@ -283,6 +283,9 @@ button{
 .action-cell{
     width:170px;
 }
+.department-change td {
+    border-top: 2px solid #adb5bd;
+}
 /* =========================
    Empty Data
 ========================= */

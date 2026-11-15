@@ -5,7 +5,7 @@
 *{
 *  reservationId: "...",
 *  equipmentId: "EQ001",
-*  borrower: "...",
+*  department: "...",
 *  startDateTime: "...",
 *  endDateTime: "..."
 *}
@@ -181,7 +181,7 @@ function getOverlapInfos(reservation, equipmentId) {
       );
 
       return {
-        borrower: item.borrower,
+        department: item.department,
         overlapStart,
         overlapEnd
       };
@@ -204,8 +204,8 @@ function getOverlapInfos(reservation, equipmentId) {
         return endDiff;
       }
 
-      return a.borrower.localeCompare(
-        b.borrower,
+      return a.department.localeCompare(
+        b.department,
         'ja'
       );
     });
@@ -264,19 +264,18 @@ function getOverlapMemo(reservation, equipmentId) {
     return '✅ 利用予定';
   }
 
-  let html = `⚠ 重複 ${overlapInfos.length}件`;
+  let html = `⚠ 重複 ${overlapInfos.length}件<br>`;
 
   overlapInfos.forEach((item) => {
     html += `<br>
-      ・${item.borrower}と重複している日時<br>
+      ・${item.department}と重複している日時<br>
       ${formatDateTime(item.overlapStart)}
-      ～${formatDateTime(item.overlapEnd)}
+      ～${formatDateTime(item.overlapEnd)}<br>
     `;
   });
 
   return html;
 }
-
 
 /*
  * datetime-local 用
@@ -317,6 +316,7 @@ function setDefaultDateTime() {
   endDateTimeInput.value = formatDateTime10Min(end);
 }
 
+/* 予約一覧を表示する */
 function renderList() {
 
   reservationCount.textContent = String(reservations.length);
@@ -366,7 +366,7 @@ function renderList() {
               overlaps.push(
                   `
                   ● ${getEquipmentName(equipment.id)}<br>
-                  ${reservation.borrower}⇔${other.borrower}<br>
+                  ${reservation.department}⇔${other.department}<br>
                   (${formatDateTime(overlapStart)}～${formatDateTime(overlapEnd)})<br>
                   `
                 );
@@ -396,6 +396,9 @@ function renderList() {
       reservation => reservation.equipmentId === equipment.id
     )
     .sort((a,b)=>new Date(a.startDateTime) - new Date(b.startDateTime));
+
+    let previousDepartment = null;
+
     return `
     <article class="equipment-card">
       <div class="equipment-header">
@@ -406,7 +409,7 @@ function renderList() {
         <table class="reservation-table">
           <thead>
             <tr>
-              <th>借用者</th>
+              <th>利用部署</th>
               <th>開始日時</th>
               <th>終了日時</th>
               <th>備考</th>
@@ -417,13 +420,18 @@ function renderList() {
             itemReservations.length > 0
               ? itemReservations
                   .map((reservation) => {
-                    const priority = getReservationPriority(reservation,equipment.id);
-                    const rowClass = priority === 'earlier'
-                     ? 'priority-earlier' :  'priority-later';
+                    const departmentChange = previousDepartment && previousDepartment !== reservation.department
+                        ? 'department-change'
+                        : '';
+                    previousDepartment = reservation.department;
+                    const priority = getReservationPriority(reservation, equipment.id);
+
+                    const rowClass = priority === 'earlier' ? 'priority-earlier' : 'priority-later';
+
                   return `
-                  <tr class="${rowClass}">
+                  <tr class="${rowClass} ${departmentChange}">
                     <td>
-                      ${reservation.borrower}
+                      ${reservation.department}
                     </td>
                     <td>${formatDateTime(reservation.startDateTime)}
                     </td>
@@ -478,7 +486,7 @@ function editReservation(reservationId) {
   }
   editingReservationId = reservation.reservationId;
   equipmentIdSelect.value = reservation.equipmentId;
-  departmentInput.value = reservation.borrower;
+  departmentInput.value = reservation.department;
   startDateTimeInput.value = reservation.startDateTime;
   endDateTimeInput.value = reservation.endDateTime;
   addBtn.textContent = '✎ 予約を更新';
@@ -509,12 +517,12 @@ function deleteReservation(reservationId) {
 }
 
 /* 予約追加
-* 備品ID、借用者、借用開始日時、借用終了日時を取得して予約を追加する
+* 備品ID、利用部署、借用開始日時、借用終了日時を取得して予約を追加する
 */
 function addReservation() {
 
   const equipmentId = equipmentIdSelect.value;
-  const borrower = departmentInput.value.trim() || '未入力';
+  const department = departmentInput.value.trim() || '未入力';
   const startDateTime = startDateTimeInput.value;
   const endDateTime = endDateTimeInput.value;
 
@@ -522,7 +530,7 @@ function addReservation() {
     alert('備品を選択してください。');
     return;
   }
-  if (borrower === '未入力') {
+  if (department === '未入力') {
     alert('利用部署を入力してください。');
     return;
   }
@@ -556,7 +564,7 @@ function addReservation() {
 
   if (reservation) {
       reservation.equipmentId = equipmentId;
-      reservation.borrower = borrower;
+      reservation.department = department;
       reservation.startDateTime = startDateTime;
       reservation.endDateTime = endDateTime;
     }
@@ -566,7 +574,7 @@ function addReservation() {
     reservations.push({
       reservationId: crypto.randomUUID(),
       equipmentId: equipmentId,
-      borrower,
+      department,
       startDateTime,
       endDateTime
     });
