@@ -387,7 +387,7 @@ function renderList() {
             }
           });
       });
-      return `● ${getEquipmentName(equipment.id)}（${[...new Set(overlaps)].join('、')}）`;
+      return `● ${getEquipmentName(equipment.id)}<br>（${[...new Set(overlaps)].join('）<br>（')}）`;
     });
 
     if (duplicateList) {
