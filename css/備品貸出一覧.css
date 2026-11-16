@@ -180,7 +180,7 @@ button:active{
 
 .action-buttons{
     display:flex;
-    flex-direction:column;
+    flex-direction:column;      /*子要素を縦並びに並べる*/
     gap:4px;
 }
 
@@ -201,6 +201,32 @@ button:active{
     background:#c06f9e;
     color:#fff;
 }
+/*inLine編集 step1 start*/
+.editing-row td{
+    background:#fff8d6 !important;
+}
+.editing-row input,
+.editing-row select{
+    width:100%;
+    min-width:140px;
+}
+.save-btn{
+    background:#87e28c;
+    color:#205375;
+}
+.save-btn:hover{
+    background:#45a049;
+    color:#fff;
+}
+.cancel-btn{
+    background:#ffe082;
+    color:#6b4f00;
+}
+.cancel-btn:hover{
+    background:#fbc02d;
+    color:#fff;
+}
+/*inLine編集 step1 end*/
 
 /* =========================
    Summary Section
@@ -317,7 +343,7 @@ button:active{
 /* 操作列 */
 .action-cell{
     width:1%;
-    white-space:nowrap;
+    white-space:nowrap;     /*親要素（.action-buttonsで、flex-direction:column;しているので効果なし）*/
 }
 
 .department-change td {
