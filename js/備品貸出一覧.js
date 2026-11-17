@@ -14,15 +14,27 @@
 //  const EQUIPMENT_MASTER = [
 //    {
 //      id: 'EQ001',
-//      name: '備品1',
-//      status: 'available'
+//      name: '備品名',
+//      status: 'available', 'repair', 'unavailable'
 //    }
 //];
+
+// 部署マスタ構造
+//  const DEPARTMENT_MASTER = [
+//    {
+//      id: 'DEP001',
+//      name: '部署名',
+//      status: 'existing'/'closing'/'stopping'/'abolishing'
+//    }
+//];
+
 
 window.addEventListener(
   'storage',
   () => {
     setupEquipmentSelect();
+    setupDepartmentSelect();
+
   }
 );
 
@@ -33,7 +45,7 @@ const reservations = [];
 // 予約する備品
 const equipmentIdSelect = document.getElementById('equipmentIdSelect');
 // 利用部署
-const departmentInput = document.getElementById('department');
+const departmentIdSelect = document.getElementById('departmentIdSelect');
 // 利用開始日時
 const startDateTimeInput = document.getElementById('startDateTime');
 // 利用終了日時
@@ -52,10 +64,17 @@ const duplicateList =  document.getElementById('duplicateList');
 const equipmentList = document.getElementById('equipmentList');
 // 備品マスタ
 const EQUIPMENT_STORAGE_KEY = 'equipmentMaster';
+// 部署マスタ
+const DEPARTMENT_STORAGE_KEY = 'departmentMaster';
 
 // 備品マスタをロード(一時的に使用)
 function getEquipments() {
     return EQUIPMENT_MASTER;
+}
+
+// 部署マスタをロード(一時的に使用)
+function getDepartments() {
+    return DEPARTMENT_MASTER;
 }
 
 /*一時的に回避→設計ミスかも
@@ -146,6 +165,40 @@ function setupEquipmentSelect() {
         `${item.name}（${statusLabel}）`;
     }
     equipmentIdSelect.appendChild(option);
+  });
+}
+
+/* 部署選択肢をセットアップする */
+function setupDepartmentSelect() {
+  departmentIdSelect.innerHTML = '<option value="">選択してください</option>';
+
+  const departments = getDepartments();
+
+  console.log(departments);
+  console.log(Array.isArray(departments));
+
+  departments.forEach(item => {
+
+    const option = document.createElement('option');
+
+    option.value = item.id;
+    option.textContent = item.name;
+
+    if (item.status !== 'existing') {
+      option.disabled = true;
+
+      let statusLabel = '廃止';
+
+      if (item.status === 'closing') {
+        statusLabel = '休館中';
+      }
+      if (item.status === 'stopping') {
+        statusLabel = '閉鎖中';
+      }
+      option.textContent =
+        `${item.name}（${statusLabel}）`;
+    }
+    departmentIdSelect.appendChild(option);
   });
 }
 
@@ -463,27 +516,12 @@ function renderList() {
                         editingReservationId !== reservation.reservationId;
 
                   if (editingReservationId === reservation.reservationId) {
-                    const departmentOptions =[{name: '生涯学習課', value: '生涯学習課'},
-                                              {name: '総務課', value: '総務課'},
-                                              {name: '危機管理対策室', value: '危機管理対策室'},
-                                              {name: 'まちづくり課', value: 'まちづくり課'},
-                                              {name: '住民環境課', value: '住民環境課'},
-                                              {name: '子育て支援課', value: '子育て支援課'},
-                                              {name: '福祉介護課', value: '福祉介護課'},
-                                              {name: '健康づくり課', value: '健康づくり課'},
-                                              {name: '税務課', value: '税務課'},
-                                              {name: '建設課', value: '建設課'},
-                                              {name: '農林水産課', value: '農林水産課'},
-                                              {name: '上水道課', value: '上水道課'},
-                                              {name: '議会事務局', value: '議会事務局'},
-                                              {name: '下水道課', value: '下水道課'},
-                                              {name: '学校教育課', value: '学校教育課'}]
                     return `
                     <tr class="editing-row">
                         <td>
                             <select
                                 id="department-${reservation.reservationId}">
-                                ${departmentOptions.map((option) => `<option value="${option.value}" ${reservation.department === option.value ? 'selected' : ''}>${option.name}</option>`).join('')}
+                                ${getDepartments().map((option) => `<option value="${option.value}" ${reservation.department === option.value ? 'selected' : ''}>${option.name}</option>`).join('')}
                             </select>
                         </td>
                         <td>
@@ -674,7 +712,7 @@ function saveInlineReservation(reservationId) {
 function addReservation() {
 
   const equipmentId = equipmentIdSelect.value;
-  const department = departmentInput.value.trim() || '未入力';
+  const department = departmentIdSelect.value.trim() || '未入力';
   const startDateTime = startDateTimeInput.value;
   const endDateTime = endDateTimeInput.value;
 
@@ -769,6 +807,7 @@ addBtn.addEventListener('click',addReservation);
 printBtn.addEventListener('click',() => window.print());
 
 setupEquipmentSelect();
+setupDepartmentSelect();
 loadReservations();
 setDefaultDateTime();
 renderList();

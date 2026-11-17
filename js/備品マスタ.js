@@ -1,98 +1,98 @@
 // 厳格モード宣言
 'use strict';
 
-/* 備品マスタ構造
-*{
-*  id: "EQ001",
-*  name: "...",
-*   status: "available", "repair", "unavailable"
-*}
-*/
+//  備品マスタ構造 = [
+//    {
+//      id: 'EQ001',
+//      name: '備品名',
+//      status: 'available'/'repair'/'unavailable'
+//    }
+//  ]
 
 const EQUIPMENT_MASTER = [
-    {
-        id: 'EQ001',
-        name: '展示パネル',
-        status: 'available'
-    },
-    {
-        id: 'EQ002',
-        name: 'パネル脚',
-        status: 'available'
-    },
-    {
-        id: 'EQ003',
-        name: '机',
-        status: 'available'
-    },
-    {
-        id: 'EQ004',
-        name: '椅子',
-        status: 'available'
-    },
-    {
-        id: 'EQ005',
-        name: 'プロジェクター①',
-        status: 'unavailable'
-    },
-    {
-        id: 'EQ006',
-        name: 'プロジェクター②',
-        status: 'available'
-    },
-    {
-        id: 'EQ007',
-        name: 'テレビ(ロビー)',
-        status: 'available'
-    },
-    {
-        id: 'EQ008',
-        name: 'テレビ(応接室)',
-        status: 'available'
-    },
-    {
-        id: 'EQ009',
-        name: 'DVDデッキ',
-        status: 'available'
-    },
-    {
-        id: 'EQ010',
-        name: 'スクリーン',
-        status: 'available'
-    },
-    {
-        id: 'EQ011',
-        name: 'ポータブルアンプ',
-        status: 'available'
-    },
-    {
-        id: 'EQ012',
-        name: 'ドラムコード①',
-        status: 'available'
-    },
-    {
-        id: 'EQ013',
-        name: 'ドラムコード②',
-        status: 'available'
-    },
-    {
-        id: 'EQ014',
-        name: 'ドラムコード③',
-        status: 'available'
-    },
-    {
-        id: 'EQ015',
-        name: 'マイクスタンド',
-        status: 'available'
-    },
-    {
-        id: 'EQ016',
-        name: '紅白幕',
-        status: 'available'
-    },
-    {
-        id: 'EQ099',
-        name: 'その他',
-        status: 'available'
-    }
+  {
+    id: 'EQ001',
+    name: '展示パネル',
+    status: 'available'
+  },
+  {
+    id: 'EQ002',
+    name: 'パネル脚',
+    status: 'available'
+  },
+  {
+    id: 'EQ003',
+    name: '机',
+    status: 'available'
+  },
+  {
+    id: 'EQ004',
+    name: '椅子',
+    status: 'available'
+  },
+  {
+    id: 'EQ005',
+    name: 'プロジェクター①',
+    status: 'unavailable'
+  },
+  {
+    id: 'EQ006',
+    name: 'プロジェクター②',
+    status: 'available'
+  },
+  {
+    id: 'EQ007',
+    name: 'テレビ(ロビー)',
+    status: 'available'
+  },
+  {
+    id: 'EQ008',
+    name: 'テレビ(応接室)',
+    status: 'available'
+  },
+  {
+    id: 'EQ009',
+    name: 'DVDデッキ',
+    status: 'available'
+  },
+  {
+    id: 'EQ010',
+    name: 'スクリーン',
+    status: 'available'
+  },
+  {
+    id: 'EQ011',
+    name: 'ポータブルアンプ',
+    status: 'available'
+  },
+  {
+    id: 'EQ012',
+    name: 'ドラムコード①',
+    status: 'available'
+  },
+  {
+    id: 'EQ013',
+    name: 'ドラムコード②',
+    status: 'available'
+  },
+  {
+    id: 'EQ014',
+    name: 'ドラムコード③',
+    status: 'available'
+  },
+  {
+    id: 'EQ015',
+    name: 'マイクスタンド',
+    status: 'available'
+  },
+  {
+    id: 'EQ016',
+    name: '紅白幕',
+    status: 'available'
+  },
+  {
+    id: 'EQ099',
+    name: 'その他',
+    status: 'available'
+  }
 ];
