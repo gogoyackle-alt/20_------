@@ -90,8 +90,8 @@ function saveReservations() {
 
 /* 予約データをローカルストレージから読み込む */
 function loadReservations() {
-
   reservations.length = 0;
+
   const savedData = localStorage.getItem(
       'equipmentReservations'
     );
@@ -118,8 +118,8 @@ function loadReservations() {
 
 /* 備品選択肢をセットアップする */
 function setupEquipmentSelect() {
-
   equipmentIdSelect.innerHTML = '<option value="">選択してください</option>';
+
   const equipments = getEquipments();
 
   /*debug用
@@ -223,7 +223,6 @@ function getOverlapInfos(reservation, equipmentId) {
       if (endDiff !== 0) {
           return endDiff;
       }
-  
       return a.department.localeCompare(
           b.department,
           'ja'
@@ -337,7 +336,6 @@ function setDefaultDateTime() {
 
 /* 予約一覧を表示する */
 function renderList() {
-
   reservationCount.textContent = String(reservations.length);
 
   const equipmentData = getEquipments();
@@ -457,10 +455,9 @@ function renderList() {
                         ? 'department-change'
                         : '';
                     previousDepartment = reservation.department;
-                    const priority = getReservationPriority(reservation, equipment.id);
 
+                    const priority = getReservationPriority(reservation, equipment.id);
                     const rowClass = priority === 'earlier' ? 'priority-earlier' : 'priority-later';
-/*inLine編集 step1 Start*/
                     const isOtherEditing =
                         editingReservationId !== null &&
                         editingReservationId !== reservation.reservationId;
@@ -502,7 +499,7 @@ function renderList() {
                                 value="${reservation.endDateTime}">
                         </td>
                         <td class="memo-cell">
-                            ✏️編集中<br>
+                            ✏️<span class="editing-indicator">編集中</span>
                             ${getOverlapMemo(reservation,equipment.id)}
                         </td>
                         <td class="action-cell">
@@ -514,7 +511,6 @@ function renderList() {
                     </tr>
                     `;
                   }
-/*inLine編集 step1 end*/
                   return `
                   <tr class="${rowClass} ${departmentChange}">
                     <td>
@@ -536,7 +532,6 @@ function renderList() {
                           ${isOtherEditing ? 'disabled' : ''}>
                           予約変更
                         </button>
-
                         <button
                           type="button"
                           class="delete-btn"
@@ -572,22 +567,18 @@ function renderList() {
   }else {
     console.error('equipmentList要素が見つかりません。');
   }
-
 }
 
 /* 予約変更
 * reservationId: 変更する予約のID
 */
 function editReservation(reservationId) {
-
-/*inLine編集 step1 start*/
   if (
       editingReservationId &&
       editingReservationId !== reservationId
   ) {
       return;
   }
-/*inLine編集 step1 end*/
 
   const reservation = reservations.find(
       item => item.reservationId === reservationId
@@ -596,36 +587,21 @@ function editReservation(reservationId) {
   if (!reservation) {
     return;
   }
-  editingReservationId = reservation.reservationId;
-/*inLine編集 step1 start*/
-/*
-  equipmentIdSelect.value = reservation.equipmentId;
-  departmentInput.value = reservation.department;
-  startDateTimeInput.value = reservation.startDateTime;
-  endDateTimeInput.value = reservation.endDateTime;
-  addBtn.textContent = '✎ 予約を更新';
-
-  window.scrollTo({top: 0,behavior: 'smooth'});
-*/
   /*クリックされたら、編集対象の予約IDを保持して、予約一覧を再描画する*/
+  editingReservationId = reservation.reservationId;
   renderList();
-
-/*inLine編集 step1 end*/
 }
 
 /* 予約取消
 * reservationId: 取消する予約のID
 */
 function deleteReservation(reservationId) {
-
-/*inLine編集 step1 start*/
   if (
       editingReservationId &&
       editingReservationId !== reservationId
   ) {
       return;
   }
-/*inLine編集 step1 end*/
 
   const index = reservations.findIndex(
       reservation => reservation.reservationId === reservationId
@@ -644,13 +620,10 @@ function deleteReservation(reservationId) {
   addBtn.textContent = '＋ 予約を追加';
 }
 
-/*inLine編集 step1 start*/
 /* 編集中の予約をキャンセルする */
 function cancelInlineEdit(){
-
     // 編集中の予約IDをリセット
     editingReservationId = null;
-
     // 予約一覧を再描画
     renderList();
 }
@@ -659,7 +632,6 @@ function cancelInlineEdit(){
 * reservationId: 保存する予約のID
 */
 function saveInlineReservation(reservationId) {
-
   // 編集中の予約を取得
   const reservation = reservations.find(item => item.reservationId === reservationId);
 
@@ -668,7 +640,6 @@ function saveInlineReservation(reservationId) {
     const department = document.getElementById(`department-${reservationId}`).value;
     const startDateTime = document.getElementById(`start-${reservationId}`).value;
     const endDateTime = document.getElementById(`end-${reservationId}`).value;
-
     const start = new Date(startDateTime);
     const end = new Date(endDateTime);
 
@@ -682,7 +653,6 @@ function saveInlineReservation(reservationId) {
       alert('利用終了日時は利用開始日時より後に設定してください。');
       return;
     }
-
     reservation.department = department;
     reservation.startDateTime = startDateTime;
     reservation.endDateTime = endDateTime;
@@ -692,14 +662,11 @@ function saveInlineReservation(reservationId) {
   }
   // 保存
   saveReservations();
-
   // 編集中の予約IDをリセット
   editingReservationId = null;
-
   // 予約一覧を再描画
   renderList();
 }
-/*inLine編集 step1 end*/
 
 /* 予約追加
 * 備品ID、利用部署、利用開始日時、利用終了日時を取得して予約を追加する
