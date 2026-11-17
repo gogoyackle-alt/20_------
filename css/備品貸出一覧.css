@@ -226,6 +226,14 @@ button:active{
     background:#fbc02d;
     color:#fff;
 }
+button:disabled{
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+button:disabled:hover{
+    transform:none;
+    box-shadow:none;
+}
 /*inLine編集 step1 end*/
 
 /* =========================
@@ -360,12 +368,20 @@ button:active{
     transform:translateY(-2px);
     box-shadow:0 2px 8px rgba(0,0,0,.12);
 }
+/*inLine編集 step1 start*/
 .reservation-row:hover td{
-    background:#ffd6d6;
     font-weight:600;
-    color:#003b5c;
 }
-.reservation-row:hover td:first-child{
+.priority-earlier:hover td{
+    background:#dbeafe;
+}
+
+.priority-later:hover td{
+    background:#ffe0e0;
+}
+/*inLine編集 step1 end*/
+.priority-earlier:hover td:first-child,
+.priority-later:hover td:first-child {
     border-left:6px solid #ff5a5a;
 }
 

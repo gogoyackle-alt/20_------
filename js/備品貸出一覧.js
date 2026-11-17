@@ -201,6 +201,8 @@ function getOverlapInfos(reservation, equipmentId) {
       );
       return {
         department: item.department,
+        startDateTime: item.startDateTime,
+        endDateTime: item.endDateTime,
         overlapStart,
         overlapEnd
       };
@@ -459,6 +461,10 @@ function renderList() {
 
                     const rowClass = priority === 'earlier' ? 'priority-earlier' : 'priority-later';
 /*inLine編集 step1 Start*/
+                    const isOtherEditing =
+                        editingReservationId !== null &&
+                        editingReservationId !== reservation.reservationId;
+
                   if (editingReservationId === reservation.reservationId) {
                     const departmentOptions =[{name: '生涯学習課', value: '生涯学習課'},
                                               {name: '総務課', value: '総務課'},
@@ -526,14 +532,16 @@ function renderList() {
                         <button
                           type="button"
                           class="edit-btn"
-                          onclick="editReservation('${reservation.reservationId}')">
+                          onclick="editReservation('${reservation.reservationId}')"
+                          ${isOtherEditing ? 'disabled' : ''}>
                           予約変更
                         </button>
 
                         <button
                           type="button"
                           class="delete-btn"
-                          onclick="deleteReservation('${reservation.reservationId}')">
+                          onclick="deleteReservation('${reservation.reservationId}')"
+                          ${isOtherEditing ? 'disabled' : ''}>
                           予約取消
                         </button>
                       </div>
@@ -572,6 +580,15 @@ function renderList() {
 */
 function editReservation(reservationId) {
 
+/*inLine編集 step1 start*/
+  if (
+      editingReservationId &&
+      editingReservationId !== reservationId
+  ) {
+      return;
+  }
+/*inLine編集 step1 end*/
+
   const reservation = reservations.find(
       item => item.reservationId === reservationId
     );
@@ -600,6 +617,15 @@ function editReservation(reservationId) {
 * reservationId: 取消する予約のID
 */
 function deleteReservation(reservationId) {
+
+/*inLine編集 step1 start*/
+  if (
+      editingReservationId &&
+      editingReservationId !== reservationId
+  ) {
+      return;
+  }
+/*inLine編集 step1 end*/
 
   const index = reservations.findIndex(
       reservation => reservation.reservationId === reservationId
@@ -640,12 +666,26 @@ function saveInlineReservation(reservationId) {
   if (reservation) {
     // 編集された予約の各情報を取得
     const department = document.getElementById(`department-${reservationId}`).value;
-    const start = document.getElementById(`start-${reservationId}`).value;
-    const end = document.getElementById(`end-${reservationId}`).value;
+    const startDateTime = document.getElementById(`start-${reservationId}`).value;
+    const endDateTime = document.getElementById(`end-${reservationId}`).value;
+
+    const start = new Date(startDateTime);
+    const end = new Date(endDateTime);
+
+    if (
+      Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())
+    ) {
+      alert('日時の形式が正しくありません。');
+      return;
+    }
+    if (start >= end) {
+      alert('利用終了日時は利用開始日時より後に設定してください。');
+      return;
+    }
 
     reservation.department = department;
-    reservation.startDateTime = start;
-    reservation.endDateTime = end;
+    reservation.startDateTime = startDateTime;
+    reservation.endDateTime = endDateTime;
   }else {
     console.error('予約が見つかりません。');
     return;
@@ -662,7 +702,7 @@ function saveInlineReservation(reservationId) {
 /*inLine編集 step1 end*/
 
 /* 予約追加
-* 備品ID、利用部署、借用開始日時、借用終了日時を取得して予約を追加する
+* 備品ID、利用部署、利用開始日時、利用終了日時を取得して予約を追加する
 */
 function addReservation() {
 
@@ -684,7 +724,7 @@ function addReservation() {
     return;
   }
   if (!startDateTime || !endDateTime) {
-    alert('借用開始日時と借用終了日時を入力してください。');
+    alert('利用開始日時と利用終了日時を入力してください。');
     return;
   }
 
@@ -698,7 +738,7 @@ function addReservation() {
     return;
   }
   if (start >= end) {
-    alert('借用終了日時は開始日時より後に設定してください。');
+    alert('利用終了日時は利用開始日時より後に設定してください。');
     return;
   }
   if (editingReservationId) {
