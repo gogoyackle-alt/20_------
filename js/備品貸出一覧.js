@@ -5,7 +5,7 @@
 // {
 //   reservationId: "...",
 //   equipmentId: "EQ001",
-//   department: "...",
+//   departmentId: "DEP001",
 //   startDateTime: "...",
 //   endDateTime: "..."
 // }
@@ -15,7 +15,7 @@
 //    {
 //      id: 'EQ001',
 //      name: '備品名',
-//      status: 'available', 'repair', 'unavailable'
+//      status: 'available' || 'repair' || 'unavailable'
 //    }
 //];
 
@@ -24,7 +24,7 @@
 //    {
 //      id: 'DEP001',
 //      name: '部署名',
-//      status: 'existing'/'closing'/'stopping'/'abolishing'
+//      status: 'active' || 'inactive' || 'abolished'
 //    }
 //];
 
@@ -184,16 +184,13 @@ function setupDepartmentSelect() {
     option.value = item.id;
     option.textContent = item.name;
 
-    if (item.status !== 'existing') {
+    if (item.status !== 'active') {
       option.disabled = true;
 
       let statusLabel = '廃止';
 
-      if (item.status === 'closing') {
-        statusLabel = '休館中';
-      }
-      if (item.status === 'stopping') {
-        statusLabel = '閉鎖中';
+      if (item.status === 'inactive') {
+        statusLabel = '一時利用停止';
       }
       option.textContent =
         `${item.name}（${statusLabel}）`;
@@ -253,7 +250,7 @@ function getOverlapInfos(reservation, equipmentId) {
         )
       );
       return {
-        department: item.department,
+        departmentId: item.departmentId,
         startDateTime: item.startDateTime,
         endDateTime: item.endDateTime,
         overlapStart,
@@ -276,8 +273,8 @@ function getOverlapInfos(reservation, equipmentId) {
       if (endDiff !== 0) {
           return endDiff;
       }
-      return a.department.localeCompare(
-          b.department,
+      return a.departmentId.localeCompare(
+          b.departmentId,
           'ja'
       );
   })
@@ -339,7 +336,7 @@ function getOverlapMemo(reservation, equipmentId) {
 
   overlapInfos.forEach((item) => {
     html += `<br>
-      ・⇔<span class="adjust-department">${item.department}</span>と重複している日時<br>
+      ・⇔<span class="adjust-department">${getDepartmentName(item.departmentId)}</span>と重複している日時<br>
       ${formatDateTime(item.overlapStart)}
       ～${formatDateTime(item.overlapEnd)}<br>
     `;
@@ -430,8 +427,8 @@ function renderList() {
             if (hasOverlap(reservation, other)) {
 
               const pair = [
-                reservation.department,
-                other.department
+                reservation.departmentId,
+                other.departmentId
               ]
                 .sort((a, b) => a.localeCompare(b, 'ja'))
                 .join('⇔');
@@ -474,8 +471,8 @@ function renderList() {
         if (endDiff !== 0) {
             return endDiff;
         }
-        return a.department.localeCompare(
-            b.department,
+        return a.departmentId.localeCompare(
+            b.departmentId,
             'ja'
         );
     })
@@ -675,7 +672,7 @@ function saveInlineReservation(reservationId) {
 
   if (reservation) {
     // 編集された予約の各情報を取得
-    const department = document.getElementById(`department-${reservationId}`).value;
+    const departmentId = document.getElementById(`department-${reservationId}`).value;
     const startDateTime = document.getElementById(`start-${reservationId}`).value;
     const endDateTime = document.getElementById(`end-${reservationId}`).value;
     const start = new Date(startDateTime);
@@ -691,7 +688,7 @@ function saveInlineReservation(reservationId) {
       alert('利用終了日時は利用開始日時より後に設定してください。');
       return;
     }
-    reservation.department = department;
+    reservation.departmentId = departmentId;
     reservation.startDateTime = startDateTime;
     reservation.endDateTime = endDateTime;
   }else {
@@ -707,12 +704,12 @@ function saveInlineReservation(reservationId) {
 }
 
 /* 予約追加
-* 備品ID、利用部署、利用開始日時、利用終了日時を取得して予約を追加する
+* 備品ID、利用部署ID、利用開始日時、利用終了日時を取得して予約を追加する
 */
 function addReservation() {
 
   const equipmentId = equipmentIdSelect.value;
-  const department = departmentIdSelect.value.trim() || '未入力';
+  const departmentId = departmentIdSelect.value;
   const startDateTime = startDateTimeInput.value;
   const endDateTime = endDateTimeInput.value;
 
@@ -720,7 +717,7 @@ function addReservation() {
     alert('備品を選択してください。');
     return;
   }
-  if (department === '未入力') {
+  if (!departmentId) {
     alert('利用部署を入力してください。');
     return;
   }
@@ -754,7 +751,7 @@ function addReservation() {
 
   if (reservation) {
       reservation.equipmentId = equipmentId;
-      reservation.department = department;
+      reservation.departmentId = departmentId;
       reservation.startDateTime = startDateTime;
       reservation.endDateTime = endDateTime;
     }
@@ -764,7 +761,7 @@ function addReservation() {
     reservations.push({
       reservationId: crypto.randomUUID(),
       equipmentId: equipmentId,
-      department,
+      departmentId: departmentId,
       startDateTime,
       endDateTime
     });
@@ -801,6 +798,16 @@ function getEquipmentName(equipmentId) {
     return equipment
         ? equipment.name
         : '削除済備品';
+}
+
+function getDepartmentName(departmentId) {
+  const department = getDepartments().find(
+    item => item.id === departmentId
+  );
+
+  return department
+    ? department.name
+    : '不明部署';
 }
 
 addBtn.addEventListener('click',addReservation);

@@ -5,7 +5,7 @@
 //    {
 //      id: 'EQ001',
 //      name: '備品名',
-//      status: 'available'/'repair'/'unavailable'
+//      status: 'available' || 'repair' || 'unavailable'
 //    }
 //  ]
 
