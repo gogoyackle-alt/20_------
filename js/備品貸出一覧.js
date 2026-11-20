@@ -257,27 +257,30 @@ function getOverlapInfos(reservation, equipmentId) {
         overlapEnd
       };
     })
-  .sort((a, b) => {
-      const startDiff =
-          new Date(a.startDateTime) -
-          new Date(b.startDateTime);
-  
-      if (startDiff !== 0) {
-          return startDiff;
-      }
-  
-      const endDiff =
-          new Date(a.endDateTime) -
-          new Date(b.endDateTime);
-  
-      if (endDiff !== 0) {
-          return endDiff;
-      }
-      return a.departmentId.localeCompare(
-          b.departmentId,
-          'ja'
-      );
-  })
+
+    .sort((a, b) => {
+    const overlapStartDiff =
+    a.overlapStart.getTime() -
+    b.overlapStart.getTime();
+    
+    if (overlapStartDiff !== 0) {
+    return overlapStartDiff;
+    }
+    
+    const overlapEndDiff =
+    a.overlapEnd.getTime() -
+    b.overlapEnd.getTime();
+    
+    if (overlapEndDiff !== 0) {
+    return overlapEndDiff;
+    }
+    
+    return a.departmentId.localeCompare(
+    b.departmentId,
+    'ja'
+    );
+    })
+
   return overlapInfos;
 }
 
@@ -426,11 +429,13 @@ function renderList() {
           .forEach((other) => {
             if (hasOverlap(reservation, other)) {
 
-              const pair = [
+              const departmentIds = [
                 reservation.departmentId,
                 other.departmentId
-              ]
-                .sort((a, b) => a.localeCompare(b, 'ja'))
+              ].sort((a, b) => a.localeCompare(b, 'ja'));
+
+              const pair = departmentIds
+                .map(id => getDepartmentName(id))
                 .join('⇔');
 
               overlaps.push(pair);
@@ -462,8 +467,9 @@ function renderList() {
     (equipment) => {const itemReservations = reservations.filter(
       reservation => reservation.equipmentId === equipment.id
     )
+
     .sort((a, b) => {
-        const startDiff = new Date(a.startDateTime) - new Date(b.startDateTime);
+      const startDiff = new Date(a.startDateTime) - new Date(b.startDateTime);
         if (startDiff !== 0) {
             return startDiff;
         }
@@ -471,13 +477,10 @@ function renderList() {
         if (endDiff !== 0) {
             return endDiff;
         }
-        return a.departmentId.localeCompare(
-            b.departmentId,
-            'ja'
-        );
-    })
+        return a.departmentId.localeCompare(b.departmentId,'ja');
+      })
 
-    let previousDepartment = null;
+  let previousDepartmentId = null;
 
     return `
     <article class="equipment-card">
@@ -501,10 +504,11 @@ function renderList() {
             itemReservations.length > 0
               ? itemReservations
                   .map((reservation) => {
-                    const departmentChange = previousDepartment && previousDepartment !== reservation.department
+                    const departmentChangeId = previousDepartmentId && previousDepartmentId
+                        !== reservation.departmentId
                         ? 'department-change'
                         : '';
-                    previousDepartment = reservation.department;
+                    previousDepartmentId = reservation.departmentId;
 
                     const priority = getReservationPriority(reservation, equipment.id);
                     const rowClass = priority === 'earlier' ? 'priority-earlier' : 'priority-later';
@@ -518,7 +522,7 @@ function renderList() {
                         <td>
                             <select
                                 id="department-${reservation.reservationId}">
-                                ${getDepartments().map((option) => `<option value="${option.value}" ${reservation.department === option.value ? 'selected' : ''}>${option.name}</option>`).join('')}
+                                ${getDepartments().map((option) => `<option value="${option.id}" ${reservation.departmentId === option.id ? 'selected' : ''}>${option.name}</option>`).join('')}
                             </select>
                         </td>
                         <td>
@@ -547,9 +551,9 @@ function renderList() {
                     `;
                   }
                   return `
-                  <tr class="${rowClass} ${departmentChange}">
+                  <tr class="${rowClass} ${departmentChangeId}">
                     <td>
-                      ${reservation.department}
+                      ${getDepartmentName(reservation.departmentId)}
                     </td>
                     <td>${formatDateTime(reservation.startDateTime)}
                     </td>
@@ -743,29 +747,16 @@ function addReservation() {
     alert('利用終了日時は利用開始日時より後に設定してください。');
     return;
   }
-  if (editingReservationId) {
 
-    const reservation = reservations.find(
-        item => item.reservationId === editingReservationId
-      );
+  // reservations(予約リスト)に新規予約ID採番して追加
+  reservations.push({
+    reservationId: crypto.randomUUID(),
+    equipmentId: equipmentId,
+    departmentId: departmentId,
+    startDateTime,
+    endDateTime
+  });
 
-  if (reservation) {
-      reservation.equipmentId = equipmentId;
-      reservation.departmentId = departmentId;
-      reservation.startDateTime = startDateTime;
-      reservation.endDateTime = endDateTime;
-    }
-    editingReservationId = null;
-    addBtn.textContent = '＋ 予約を追加';
-  } else {
-    reservations.push({
-      reservationId: crypto.randomUUID(),
-      equipmentId: equipmentId,
-      departmentId: departmentId,
-      startDateTime,
-      endDateTime
-    });
-  }
   // 保存
   saveReservations();
   // 備品選択だけ初期化
@@ -795,19 +786,19 @@ function getEquipmentName(equipmentId) {
     const equipments = getEquipments();
     const equipment = equipments.find(item => item.id === equipmentId);
  
-    return equipment
-        ? equipment.name
-        : '削除済備品';
+    return equipment? equipment.name : '削除済備品';
 }
 
-function getDepartmentName(departmentId) {
-  const department = getDepartments().find(
-    item => item.id === departmentId
-  );
 
-  return department
-    ? department.name
-    : '不明部署';
+/* 部署IDから部署名を取得する
+* departmentId: 部署ID
+* return: 部署名、または不明部署
+*/
+function getDepartmentName(departmentId) {
+  const departments = getDepartments();
+  const department = departments.find(item => item.id === departmentId);
+
+  return department? department.name : '不明部署';
 }
 
 addBtn.addEventListener('click',addReservation);

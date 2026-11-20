@@ -184,7 +184,7 @@ button:active{
 
 .action-buttons{
     display:flex;
-    flex-direction:column;      /*子要素を縦並びに並べる*/
+/*    flex-direction:column;      /*子要素を縦並びに並べる*/
     gap:4px;
 }
 
@@ -350,7 +350,7 @@ button:disabled:hover{
 /* 操作列 */
 .action-cell{
     width:1%;
-    white-space:nowrap;     /*親要素（.action-buttonsで、flex-direction:column;しているので効果なし）*/
+    white-space:nowrap;     /*親要素（.action-buttons）でflex-direction:column;にすると効かなくなる*/
 }
 
 /* 部署変更の行 */
