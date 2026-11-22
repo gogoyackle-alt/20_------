@@ -364,7 +364,8 @@ button:disabled:hover{
 ========================= */
 .editing-row {
     font-weight: bold;
-}
+    position:relative;
+  }
 .editing-row td{
     background:#fff8d6 !important;
     border-top:2px solid #ff9800;
@@ -377,7 +378,7 @@ button:disabled:hover{
     border-right:2px solid #ff9800;
 }
 .editing-row:hover td{
-    background:#fff3b0 !important;
+    background:rgba(255,152,0,.25) !important;
     box-shadow:0 4px 8px rgba(255,152,0,.25);
 }
 .editing-row:hover td:first-child{
