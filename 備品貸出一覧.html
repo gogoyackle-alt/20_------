@@ -32,7 +32,7 @@
             <label for="equipmentIdSelect">
                 予約する備品
             </label>
-            <select id="equipmentIdSelect" required>
+            <select name="select" id="equipmentIdSelect" required onchange="selectChangeColor(this)">
                 <option value="">選択してください</option>
             </select>
         </div>
@@ -40,23 +40,27 @@
             <label for="departmentIdSelect">
                 利用部署
             </label>
-            <select id="departmentIdSelect" required aria-label="利用部署">
+            <select name="select" id="departmentIdSelect" required onchange="selectChangeColor(this)">
               <option value="">選択してください</option>
             </select>
         </div>
         <div class="field">
             <label for="startDateTimeInput">利用開始日時</label>
             <input
+                name="select"
                 type="datetime-local"
                 id="startDateTimeInput"
-                required>
+                required
+                onchange="selectChangeColor(this)">
         </div>
         <div class="field">
             <label for="endDateTimeInput">利用終了日時</label>
             <input
+                name="select"
                 type="datetime-local"
                 id="endDateTimeInput"
-                required>
+                required
+                onchange="selectChangeColor(this)">
         </div>
         <div class="field memo-field">
             <label for="memo">備考</label>

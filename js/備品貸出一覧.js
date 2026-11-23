@@ -77,42 +77,6 @@ function getDepartments() {
     return DEPARTMENT_MASTER;
 }
 
-/* 予約データをローカルストレージに保存する */
-function saveReservations() {
-  localStorage.setItem(
-    'equipmentReservations',
-    JSON.stringify(reservationsList)
-  );
-}
-
-/* 予約データをローカルストレージから読み込む */
-function loadReservations() {
-  reservationsList.length = 0;
-
-  const savedData = localStorage.getItem(
-      'equipmentReservations'
-    );
-
-  if (!savedData) {
-    return;
-  }
-  try {
-    const parsedData = JSON.parse(savedData);
-
-    parsedData.forEach(item => {
-      if (!item.reservationId) {
-          item.reservationId = crypto.randomUUID();
-      }
-      reservationsList.push(item);
-    });
-  } catch (error) {
-    console.error(
-      '予約データの読み込みに失敗しました',
-      error
-    );
-  }
-}
-
 /* 備品選択肢をセットアップする */
 function setupEquipmentSelect() {
   equipmentIdSelect.innerHTML = '<option value="">選択してください</option>';
@@ -157,6 +121,7 @@ function setupDepartmentSelect() {
     if (item.status !== 'active') {
       option.disabled = true;
 
+
       let statusLabel = '廃止';
 
       if (item.status === 'inactive') {
@@ -169,7 +134,88 @@ function setupDepartmentSelect() {
   });
 }
 
-/* 日時をフォーマットする */
+/* 予約データをローカルストレージから読み込む */
+function loadReservations() {
+  //画面表示予約リスト初期化
+  reservationsList.length = 0;
+
+  //localStorageから'equipmentReservations'を取得しsavedDataに格納
+  const savedData = localStorage.getItem(
+      'equipmentReservations'
+    );
+
+  if (!savedData) {
+    return;
+  }
+  try {
+    //savedDataをJSON形式からJavaオブジェクトにデコードし、parsedDataに設定
+    const parsedData = JSON.parse(savedData);
+
+    //予約リスト作成
+    parsedData.forEach(item => {
+      if (!item.reservationId) {
+          item.reservationId = crypto.randomUUID();
+      }
+      reservationsList.push(item);
+    });
+  } catch (error) {
+    console.error(
+      '予約データの読み込みに失敗しました',
+      error
+    );
+  }
+}
+
+/*
+ * 初期日時設定
+ */
+function setDefaultDateTime() {
+
+  const start = new Date();
+  const end = new Date(start);
+
+  end.setHours(end.getHours() + 1);
+  startDateTimeInput.value = formatDateTime10Min(start);
+  endDateTimeInput.value = formatDateTime10Min(end);
+}
+
+/*
+ * datetime-local 用
+ * 現在時刻を10分単位に切り上げ
+ */
+function formatDateTime10Min(date = new Date()) {
+
+  const d = new Date(date);
+
+  d.setSeconds(0);
+  d.setMilliseconds(0);
+  d.setMinutes(Math.ceil(d.getMinutes() / 10) * 10);
+
+  if (d.getMinutes() === 60) {
+    d.setHours(d.getHours() + 1);
+    d.setMinutes(0);
+  }
+
+  const year = d.getFullYear();
+  const month = String( d.getMonth() + 1 ).padStart(2, '0');
+  const day = String( d.getDate() ).padStart(2, '0');
+  const hours = String( d.getHours() ).padStart(2, '0');
+  const minutes = String( d.getMinutes() ).padStart(2, '0');
+
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+/* 選択肢の色を変える */
+function selectChangeColor(select) {
+
+  if (select.value == 0){
+      select.style.color = ''}
+    else{
+      select.style.color ='blue'
+    }  
+}
+
+/* 日時をフォーマットする(YYYY/MM/DD HH:MM:SS) */
 function formatDateTime(value) {
   if (!value) return '-';
 
@@ -190,23 +236,19 @@ function hasOverlap(current, other) {
   const otherStart = new Date(other.startDateTime).getTime();
   const otherEnd = new Date(other.endDateTime).getTime();
 
+  //実際に利用期間が重複しているかどうか
   return currentStart < otherEnd && otherStart < currentEnd;
 }
 
-/* 予約の重複情報(表示用情報)を生成する
-* reservation: 現在の予約オブジェクト
-* equipmentId: 備品ID
-* return: 重複情報の配列
-*/
-function getOverlapInfos(
-  reservation,
-  equipmentId
-) {
+/*
+ * 予約の重複情報(表示用情報)を生成する
+ * reservation: 現在の予約オブジェクト
+ * equipmentId: 備品ID
+ * return: 重複情報の配列
+ */
+function getOverlapInfos(reservation, equipmentId) {
 
-  return getOverlappingReservations(
-    reservation,
-    equipmentId
-  )
+  return getOverlappingReservations(reservation, equipmentId)
     .map(item => {
 
       const overlapStart = new Date(
@@ -240,10 +282,7 @@ function getOverlapInfos(
 }
 
 // 特定予約の重複相手取得
-function getOverlappingReservations(
-  reservation,
-  equipmentId
-) {
+function getOverlappingReservations(reservation, equipmentId) {
 
   return reservationsList.filter(
     item =>
@@ -253,48 +292,11 @@ function getOverlappingReservations(
   );
 }
 
-/* 予約の優先順位を判定する
-* reservation: 現在の予約オブジェクト
-* equipmentId: 備品ID
-* return: 'earlier' または 'later'
-*/
-function getReservationPriority(reservation, equipmentId) {
-
-  const sameEquipmentReservations = reservationsList.filter(
-    (item) => item.equipmentId === equipmentId
-  );
-
-  const earlier = sameEquipmentReservations.filter((item) => {
-    return (
-      hasOverlap(reservation, item) &&
-      new Date(item.startDateTime).getTime() < new Date(reservation.startDateTime).getTime()
-    );
-  });
-
-  if (earlier.length > 0) {
-    return 'later';
-  }
-
-  const sameStart = sameEquipmentReservations.filter((item) => {
-    return (
-      hasOverlap(reservation, item) &&
-      new Date(item.startDateTime).getTime() ===
-        new Date(reservation.startDateTime).getTime()
-    );
-  });
-
-  if (sameStart.length > 0 && sameStart[0] !== reservation) {
-    return 'later';
-  }
-
-  return 'earlier';
-}
-
 /* 予約の重複情報を表示する
-* reservation: 現在の予約オブジェクト
-* equipmentId: 備品ID
-* return: 重複情報のHTML文字列
-*/
+ * reservation: 現在の予約オブジェクト
+ * equipmentId: 備品ID
+ * return: 重複情報のHTML文字列
+ */
 function getOverlapMemo(reservation, equipmentId) {
 
   const overlapInfos =
@@ -309,51 +311,19 @@ function getOverlapMemo(reservation, equipmentId) {
   overlapInfos.forEach((item) => {
     html += `<br>
       ・⇔<span class="adjust-department">${getDepartmentName(item.departmentId)}</span>と重複している日時<br>
-      ${formatDateTime(item.overlapStart)}
-      ～${formatDateTime(item.overlapEnd)}<br>
+      ${formatDateTime(item.overlapStart)}～${formatDateTime(item.overlapEnd)}<br>
     `;
   });
 
   return html;
 }
 
-/*
- * datetime-local 用
- * 現在時刻を10分単位に切り上げ
- */
-function formatDateTime10Min(date = new Date()) {
-
-  const d = new Date(date);
-
-  d.setSeconds(0);
-  d.setMilliseconds(0);
-  d.setMinutes(Math.ceil(d.getMinutes() / 10) * 10);
-
-  if (d.getMinutes() === 60) {
-    d.setHours(d.getHours() + 1);
-    d.setMinutes(0);
-  }
-
-  const year = d.getFullYear();
-  const month = String( d.getMonth() + 1 ).padStart(2, '0');
-  const day = String( d.getDate() ).padStart(2, '0');
-  const hours = String( d.getHours() ).padStart(2, '0');
-  const minutes = String( d.getMinutes() ).padStart(2, '0');
-
-  return `${year}-${month}-${day}T${hours}:${minutes}`;
-}
-
-/*
- * 初期日時設定
- */
-function setDefaultDateTime() {
-
-  const start = new Date();
-  const end = new Date(start);
-
-  end.setHours(end.getHours() + 1);
-  startDateTimeInput.value = formatDateTime10Min(start);
-  endDateTimeInput.value = formatDateTime10Min(end);
+/* 予約データをローカルストレージに保存する */
+function saveReservations() {
+  localStorage.setItem(
+    'equipmentReservations',
+    JSON.stringify(reservationsList)
+  );
 }
 
 /* 予約一覧を表示する */
@@ -589,6 +559,49 @@ function renderEquipmentCard(equipment,itemReservations) {
   `;
 }
 
+/*
+ * 予約の優先順位を判定する
+ * reservation: 現在の予約オブジェクト
+ * equipmentId: 備品ID
+ * return: 'earlier' または 'later'
+ */
+function getReservationPriority(reservation, equipmentId) {
+
+  const sameEquipmentReservations = reservationsList.filter(
+    (item) => item.equipmentId === equipmentId
+  );
+
+  const earlier = sameEquipmentReservations.filter((item) => {
+    return (
+      hasOverlap(reservation, item) &&
+      new Date(item.startDateTime).getTime() < new Date(reservation.startDateTime).getTime()
+    );
+  });
+
+  if (earlier.length > 0) {
+    return 'later';
+  }
+
+  const sameStart = sameEquipmentReservations.filter((item) => {
+    return (
+      hasOverlap(reservation, item) &&
+      new Date(item.startDateTime).getTime() === new Date(reservation.startDateTime).getTime()
+    );
+  });
+
+  if (sameStart.length > 0 && sameStart[0] !== reservation) {
+    return 'later';
+  }
+
+  return 'earlier';
+}
+
+/*
+ * 編集行を生成する
+ * reservation: 現在の予約オブジェクト
+ * equipmentId: 備品ID
+ * return: html文字列
+ */
 function renderEditingRow(reservation,equipment) {
   return `
   <tr class="editing-row">
@@ -624,6 +637,15 @@ function renderEditingRow(reservation,equipment) {
   `;
 }
 
+/*
+ * 予約行を生成する
+ * reservation: 現在の予約オブジェクト
+ * equipment: 備品
+ * departmentChangeId:
+ * rowClass:
+ * isOtherEditing:
+ * return: html文字列
+ */
 function renderReservationRow(reservation,equipment,departmentChangeId,rowClass,isOtherEditing) {
   return `
   <tr class="${rowClass} ${departmentChangeId}">
@@ -659,9 +681,10 @@ function renderReservationRow(reservation,equipment,departmentChangeId,rowClass,
   `;
 }
 
-/* 予約変更
-* reservationId: 変更する予約のID
-*/
+/*
+ * 予約変更
+ * reservationId: 変更する予約のID
+ */
 function editReservation(reservationId) {
   if (
       editingReservationId &&
@@ -682,9 +705,10 @@ function editReservation(reservationId) {
   renderList();
 }
 
-/* 予約取消
-* reservationId: 取消する予約のID
-*/
+/*
+ * 予約取消
+ * reservationId: 取消する予約のID
+ */
 function deleteReservation(reservationId) {
   if (
       editingReservationId &&
@@ -719,8 +743,8 @@ function cancelInlineEdit(){
 }
 
 /* 編集中の予約を保存する
-* reservationId: 保存する予約のID
-*/
+ * reservationId: 保存する予約のID
+ */
 function saveInlineReservation(reservationId) {
   // 編集中の予約を取得
   const reservation = reservationsList.find(item => item.reservationId === reservationId);
@@ -760,9 +784,10 @@ function saveInlineReservation(reservationId) {
   renderList();
 }
 
-/* 予約追加
-* 備品ID、利用部署ID、利用開始日時、利用終了日時を取得して予約を追加する
-*/
+/*
+ * 予約追加
+ * 備品ID、利用部署ID、利用開始日時、利用終了日時を取得して予約を追加する
+ */
 function addReservation() {
 
   const equipmentId = equipmentIdSelect.value;
@@ -814,13 +839,16 @@ function addReservation() {
   saveReservations();
   // 備品選択だけ初期化
   equipmentIdSelect.selectedIndex = 0;
+  equipmentIdSelect.style.color =''
+  // 画面再描画
   renderList();
 }
 
-/* 備品が予約可能かどうかを判定する
-* equipmentId: 備品ID
-* return: true 予約可能、false 予約不可
-*/
+/*
+ * 備品が予約可能かどうかを判定する
+ * equipmentId: 備品ID
+ * return: true 予約可能、false 予約不可
+ */
 function canReserve(equipmentId) {
 
     const equipment = getEquipments().find(item => item.id === equipmentId);
@@ -830,10 +858,11 @@ function canReserve(equipmentId) {
     );
 }
 
-/* 備品IDから備品名を取得する
-* equipmentId: 備品ID
-* return: 備品名、または削除済備品
-*/
+/*
+ * 備品IDから備品名を取得する
+ * equipmentId: 備品ID
+ * return: 備品名、または削除済備品
+ */
 function getEquipmentName(equipmentId) {
 
   const equipments = getEquipments();
@@ -842,11 +871,11 @@ function getEquipmentName(equipmentId) {
   return equipment? equipment.name : '削除済備品';
 }
 
-
-/* 部署IDから部署名を取得する
-* departmentId: 部署ID
-* return: 部署名、または不明部署
-*/
+/*
+ * 部署IDから部署名を取得する
+ * departmentId: 部署ID
+ * return: 部署名、または不明部署
+ */
 function getDepartmentName(departmentId) {
 
   const departments = getDepartments();
