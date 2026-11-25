@@ -274,13 +274,35 @@ function getOverlapInfos(reservation, equipmentId) {
     .sort((a, b) =>
       a.overlapStart - b.overlapStart ||
       a.overlapEnd - b.overlapEnd ||
-      a.departmentId.localeCompare(
-        b.departmentId,
-        'ja'
-      )
+      a.departmentId.localeCompare(b.departmentId, 'ja')
     );
 }
+/*
+function getOverlapInfos(reservation,equipmentId) {
 
+  return getOverlappingReservations(reservation, equipmentId).map(item => {
+
+    const overlapStart = new Date(
+      Math.max(
+        new Date(reservation.startDateTime),
+        new Date(item.startDateTime))
+    );
+
+    const overlapEnd = new Date(
+      Math.min(
+        new Date(reservation.endDateTime),
+        new Date(item.endDateTime)
+      )
+    );
+
+    return {
+      departmentId: item.departmentId,
+      overlapStart,
+      overlapEnd
+    };
+  });
+}
+*/
 // 特定予約の重複相手取得
 function getOverlappingReservations(reservation, equipmentId) {
 
@@ -319,10 +341,10 @@ function getOverlapMemo(reservation, equipmentId) {
 }
 
 /* 予約データをローカルストレージに保存する */
-function saveReservations() {
+function saveReservations(saveList) {
   localStorage.setItem(
     'equipmentReservations',
-    JSON.stringify(reservationsList)
+    JSON.stringify(saveList)
   );
 }
 
@@ -377,6 +399,7 @@ function renderList() {
   }
 }
 
+/* 予約状況を表示 */
 function renderDuplicateSummary(equipmentData) {
 
   const duplicateEquipments = equipmentData.filter(
@@ -396,6 +419,7 @@ function renderDuplicateSummary(equipmentData) {
       .join('<br>');
 }
 
+/* 備品の予約が重複しているか判定 */
 function isDuplicateEquipment(equipment) {
 
   const itemReservations =
@@ -412,15 +436,12 @@ function isDuplicateEquipment(equipment) {
   );
 }
 
-function renderDuplicateEquipment(
-  equipment
-) {
+/* 予約期間が重なっている利用部署の備品別一覧表示 */
+function renderDuplicateEquipment(equipment) {
 
   const itemReservations =
     reservationsList.filter(
-      reservation =>
-        reservation.equipmentId ===
-        equipment.id
+      reservation => reservation.equipmentId === equipment.id
     );
 
   const overlaps =
@@ -430,13 +451,7 @@ function renderDuplicateEquipment(
         const departmentIds = [
           pair.reservation.departmentId,
           pair.other.departmentId
-        ].sort(
-          (a, b) =>
-            a.localeCompare(
-              b,
-              'ja'
-            )
-        );
+        ].sort((a, b) => a.localeCompare(b, 'ja'));
 
         return departmentIds
           .map(getDepartmentName)
@@ -450,10 +465,8 @@ function renderDuplicateEquipment(
   `;
 }
 
-// 備品全体の重複ペア取得
-function getOverlapPairs(
-  itemReservations
-) {
+/* 備品全体の重複ペア取得 */
+function getOverlapPairs(itemReservations) {
 
   const pairs = [];
 
@@ -464,17 +477,10 @@ function getOverlapPairs(
         .slice(index + 1)
         .forEach(other => {
 
-          if (
-            hasOverlap(
-              reservation,
-              other
-            )
-          ) {
-
+          if (hasOverlap(reservation, other)) {
             pairs.push({
               reservation,
               other,
-
               overlapStart:
                 new Date(
                   Math.max(
@@ -482,7 +488,6 @@ function getOverlapPairs(
                     new Date(other.startDateTime)
                   )
                 ),
-
               overlapEnd:
                 new Date(
                   Math.min(
@@ -491,7 +496,6 @@ function getOverlapPairs(
                   )
                 )
             });
-
           }
         });
     }
@@ -500,6 +504,7 @@ function getOverlapPairs(
   return pairs;
 }
 
+/* 予約一覧の組立 */
 function renderEquipmentCard(equipment,itemReservations) {
 
   let previousDepartmentId = null;
@@ -526,22 +531,27 @@ function renderEquipmentCard(equipment,itemReservations) {
           itemReservations.length > 0
             ? itemReservations
                 .map((reservation) => {
-                  const departmentChangeId = previousDepartmentId && previousDepartmentId
-                      !== reservation.departmentId
-                      ? 'department-change'
-                      : '';
+
+                  const classDepartmentChange =
+                    previousDepartmentId && previousDepartmentId !== reservation.departmentId
+                      ? 'department-change' : '';
+
                   previousDepartmentId = reservation.departmentId;
 
                   const priority = getReservationPriority(reservation, equipment.id);
-                  const rowClass = priority === 'earlier' ? 'priority-earlier' : 'priority-later';
-                  const isOtherEditing =
+                  const classPriority = priority === 'earlier' ? 'priority-earlier' : 'priority-later';
+                  const isOtherReservation =
                       editingReservationId !== null &&
                       editingReservationId !== reservation.reservationId;
 
                 if (editingReservationId === reservation.reservationId) {
                   return renderEditingRow(reservation,equipment);
                 }
-                return renderReservationRow(reservation,equipment,departmentChangeId,rowClass,isOtherEditing);
+                return renderReservationRow(reservation,
+                                            equipment,
+                                            classPriority,
+                                            classDepartmentChange,
+                                            isOtherReservation);
                 })
             .join('')
           : `
@@ -641,14 +651,14 @@ function renderEditingRow(reservation,equipment) {
  * 予約行を生成する
  * reservation: 現在の予約オブジェクト
  * equipment: 備品
- * departmentChangeId:
- * rowClass:
- * isOtherEditing:
+ * classDepartmentChange:
+ * classPriority:
+ * isOtherReservation:
  * return: html文字列
  */
-function renderReservationRow(reservation,equipment,departmentChangeId,rowClass,isOtherEditing) {
+function renderReservationRow(reservation,equipment,classPriority,classDepartmentChange,isOtherReservation) {
   return `
-  <tr class="${rowClass} ${departmentChangeId}">
+  <tr class="${classPriority} ${classDepartmentChange}">
     <td>
       ${getDepartmentName(reservation.departmentId)}
     </td>
@@ -665,14 +675,14 @@ function renderReservationRow(reservation,equipment,departmentChangeId,rowClass,
           type="button"
           class="edit-btn"
           onclick="editReservation('${reservation.reservationId}')"
-          ${isOtherEditing ? 'disabled' : ''}>
+          ${isOtherReservation ? 'disabled' : ''}>
           予約変更
         </button>
         <button
           type="button"
           class="delete-btn"
           onclick="deleteReservation('${reservation.reservationId}')"
-          ${isOtherEditing ? 'disabled' : ''}>
+          ${isOtherReservation ? 'disabled' : ''}>
           予約取消
         </button>
       </div>
@@ -710,11 +720,8 @@ function editReservation(reservationId) {
  * reservationId: 取消する予約のID
  */
 function deleteReservation(reservationId) {
-  if (
-      editingReservationId &&
-      editingReservationId !== reservationId
-  ) {
-      return;
+  if (editingReservationId && editingReservationId !== reservationId) {
+    return;
   }
 
   const index = reservationsList.findIndex(
@@ -728,7 +735,7 @@ function deleteReservation(reservationId) {
     return;
   }
   reservationsList.splice(index, 1);
-  saveReservations();
+  saveReservations(reservationsList);
   renderList();
   editingReservationId = null;
   addBtn.textContent = '＋ 予約を追加';
@@ -742,7 +749,8 @@ function cancelInlineEdit(){
     renderList();
 }
 
-/* 編集中の予約を保存する
+/*
+ * 編集中の予約を保存する
  * reservationId: 保存する予約のID
  */
 function saveInlineReservation(reservationId) {
@@ -777,7 +785,7 @@ function saveInlineReservation(reservationId) {
     return;
   }
   // 保存
-  saveReservations();
+  saveReservations(reservationsList);
   // 編集中の予約IDをリセット
   editingReservationId = null;
   // 予約一覧を再描画
@@ -836,7 +844,7 @@ function addReservation() {
   });
 
   // 保存
-  saveReservations();
+  saveReservations(reservationsList);
   // 備品選択だけ初期化
   equipmentIdSelect.selectedIndex = 0;
   equipmentIdSelect.style.color =''

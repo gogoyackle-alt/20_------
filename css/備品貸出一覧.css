@@ -1,7 +1,7 @@
 /* =========================
    備品貸出一覧
 ========================= */
-:root {
+:root {                     /* ルート要素(html)のスタイル共通定義 */
     --primary: #1976d2;
     --primary-hover: #1565c0;
 
@@ -34,10 +34,6 @@
 tr:not(.editing-row).priority-earlier:hover td{
     background:#dbeafe;
 }
-tr:not(.editing-row).priority-earlier:hover td:first-child,
-tr:not(.editing-row).priority-later:hover td:first-child {
-    border-left:6px solid #1139e9;
-}
  
 .priority-later td{
     background: var(--priority-later-bg);
@@ -47,10 +43,15 @@ tr:not(.editing-row).priority-later:hover td{
     background:#ffe0e0;
 }
 
+tr:not(.editing-row).priority-earlier:hover td:first-child,
+tr:not(.editing-row).priority-later:hover td:first-child {
+    border-left:6px solid #1139e9;
+}
+
 /* =========================
    Base
 ========================= */
-*{
+*{                          /* ユニバーサルセレクタ(全要素のスタイル) */
     margin:0;
     padding:0;
     box-sizing:border-box;
@@ -116,33 +117,32 @@ section h2{
    Control Panel
 ========================= */
 .control-panel{
-    display:grid;
-    grid-template-columns:
-        1.5fr
+    display:grid;           /* grid(格子状)レイアウト指定 */
+    grid-template-columns:  /* frはgridのcolumnの相対比率 */
         1fr
-        1.2fr
-        1.2fr;
+        1fr
+        1fr
+        1fr;
     gap:16px;
     align-items:end;
 }
 .control-panel h2,
-.control-panel .guide,
-.control-panel .toolbar{
+.control-panel .guide,      /* 操作説明欄 */
+.control-panel .toolbar{    /* 操作ボタン欄 */
     grid-column:1 / -1;
 }
 
 .field{
-    display:flex;
-    flex-direction:column;
+    display:flex;           /* flex(フレキシブルボックス)レイアウト指定 */
+    flex-direction:column;  /* 配置方向は縦並び */
 }
 .field label{
     font-weight:600;
     margin-bottom:6px;
 }
-
 /* 備考だけ次の行全体を使用 */
 .memo-field{
-    grid-column:1 / -1;
+    grid-column:1 / -1;     /* gridの列(column)方向の始点/終点の位置指定 */ 
 }
 
 /* =========================
@@ -313,7 +313,8 @@ button:disabled:hover{
 .reservation-table {
     width: 100%;
     border-collapse:collapse; 
-    table-layout: auto;
+/*    table-layout: auto; */
+    table-layout:fixed;
 }
 /* 見出し */
 .reservation-table th{
@@ -325,16 +326,35 @@ button:disabled:hover{
     padding:8px;
     vertical-align: top;
 }
+/* add start */
+/* 利用部署欄 */
+.reservation-table th:nth-child(1),
+.reservation-table td:nth-child(1){
+    width:170px;
+}
+/* 開始日時欄 */
+.reservation-table th:nth-child(2),
+.reservation-table td:nth-child(2){
+    width:200px;
+}
+/* 終了日時欄 */
+.reservation-table th:nth-child(3),
+.reservation-table td:nth-child(3){
+    width:200px;
+}
+/* add end */
+
+/* 備考欄 */
+.memo-cell{
+/*    min-width:220px; */
+    width:auto;
+    word-break:break-word;
+}
+/* 操作欄 */
 .reservation-table th:last-child,
 .reservation-table td:last-child {
-    width: 1%;
+    width: 200px;
     white-space: nowrap;
-}
-
-/* 備考列 */
-.memo-cell{
-    min-width:220px;
-    word-break:break-word;
 }
 
 .warning-icon {
