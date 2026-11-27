@@ -17,6 +17,11 @@
 
     --border: #8496c0;
 
+    /* 下書きデータ addRealtimeEdit */
+    --priority-none-bg: #edfcec;
+    --priority-none-text: #0ec74b;
+    /* 下書きデータ addRealtimeEdit */
+
     --priority-earlier-bg: #eef5ff;
     --priority-earlier-text: #0f4dcb;
 
@@ -26,6 +31,16 @@
     --shadow: 0 2px 8px rgba(0,0,0,.08);
     --radius: 8px;
 }
+
+/* 下書きデータ addRealtimeEdit */
+.priority-none td{
+    background: var(--priority-none-bg);
+    color: var(--priority-none-text);
+}
+tr:not(.editing-row).priority-none:hover td{
+    background:#dbfedd;
+}
+/* 下書きデータ addRealtimeEdit */
 
 .priority-earlier td{
     background: var(--priority-earlier-bg);
@@ -43,6 +58,9 @@ tr:not(.editing-row).priority-later:hover td{
     background:#ffe0e0;
 }
 
+/* 下書きデータ addRealtimeEdit */
+tr:not(.editing-row).priority-none:hover td:first-child,
+/* 下書きデータ addRealtimeEdit */
 tr:not(.editing-row).priority-earlier:hover td:first-child,
 tr:not(.editing-row).priority-later:hover td:first-child {
     border-left:6px solid #1139e9;
@@ -112,7 +130,6 @@ section h2{
     margin-bottom:15px;
     color:var(--primary);
 }
-
 /* =========================
    Control Panel
 ========================= */
