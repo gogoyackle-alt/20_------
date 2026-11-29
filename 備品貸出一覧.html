@@ -7,111 +7,130 @@
     <meta name="keywords" content="長洲町生涯学習課, 備品貸出予約一覧" >
     <title>備品貸出予約一覧</title>
     <link rel="stylesheet" href="./css/備品貸出一覧.css" >
+    <!-- jsは非同期でDOMcontentLoaded後 -->
+    <script type='text/javascript' charset="utf-8" defer src="./js/備品マスタ.js"></script>
+    <script type='text/javascript' charset="utf-8" defer src="./js/部署マスタ.js"></script>
+    <script type='text/javascript' charset="utf-8" defer src="./js/備品貸出一覧.js"></script>
   </head>
   <body>
 
-    <!-- ヘッダー -->
-    <header>
-        <div class="left-clear-box">
-            <p>生涯学習課</p>
-        </div>
-        <div class="center-clear-box">
-            <p class="header-subtitle">備品予約システム</p>
-            <h1>備品貸出予約一覧</h1>
-        </div>
-        <div class="right-clear-box">
-            <span id="currentMonth"></span>
-        </div>
-    </header>
+  <!-- ヘッダー -->
+  <header>
+    <div class="left-clear-box">
+      <p>生涯学習課</p>
+    </div>
+    <div class="center-clear-box">
+      <p class="header-subtitle">備品予約システム</p>
+      <h1>備品貸出予約一覧</h1>
+    </div>
+    <div class="right-clear-box">
+      <span id="currentMonth"></span>
+    </div>
+  </header>
 
-    <!-- 入力エリア -->
-    <section class="control-panel">
-        <h2>予約登録</h2>
-        <p class="guide">利用する備品と日時を入力して「予約を追加」を押してください。</p>
-        <div class="field">
-            <label for="equipmentIdSelect">
-                予約する備品
-            </label>
-            <select name="select" id="equipmentIdSelect" required onchange="selectChangeColor(this)">
-                <option value="">選択してください</option>
-            </select>
-        </div>
-        <div class="field">
-            <label for="departmentIdSelect">
-                利用部署
-            </label>
-            <select name="select" id="departmentIdSelect" required onchange="selectChangeColor(this)">
-              <option value="">選択してください</option>
-            </select>
-        </div>
-        <div class="field">
-            <label for="startDateTimeInput">利用開始日時</label>
-            <input
-                name="select"
-                type="datetime-local"
-                id="startDateTimeInput"
-                required
-                onchange="selectChangeColor(this)">
-        </div>
-        <div class="field">
-            <label for="endDateTimeInput">利用終了日時</label>
-            <input
-                name="select"
-                type="datetime-local"
-                id="endDateTimeInput"
-                required
-                onchange="selectChangeColor(this)">
-        </div>
-        <div class="field memo-field">
-            <label for="memo">備考</label>
-            <textarea
-                id="memo"
-                rows="3"
-                maxlength="200"></textarea>
-        </div>
-        <div class="toolbar">
-            <button id="addBtn">予約を追加</button>
-            <button id="printBtn" class="print-btn">印刷</button>
-        </div>
-    </section>
+  <!-- 入力エリア -->
+  <section class="control-panel">
+    <h2>予約登録</h2>
+    <p class="guide">利用する備品と日時を入力して「予約を追加」を押してください。</p>
+    <div class="field">
+      <label for="equipmentIdSelect">
+        予約する備品
+      </label>
+      <select
+        id="equipmentIdSelect"
+        required>
+        <option value="">選択してください</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="departmentIdSelect">
+        利用部署
+      </label>
+      <select
+        id="departmentIdSelect"
+        required>
+        <option value="">選択してください</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="startDateTimeInput">
+        利用開始日時
+      </label>
+      <input
+        type="datetime-local"
+        id="startDateTimeInput"
+        required>
+    </div>
+    <div class="field">
+      <label for="endDateTimeInput">
+        利用終了日時
+      </label>
+      <input
+        type="datetime-local"
+        id="endDateTimeInput"
+        required>
+    </div>
+    <div class="field memo-field">
+      <label for="memo">
+        備考
+      </label>
+      <textarea
+          id="memo"
+          rows="3"
+          maxlength="200">
+      </textarea>
+    </div>
+    <div class="toolbar">
+      <button id="addBtn">
+        予約を追加
+      </button>
+      <button id="printBtn" class="print-btn">
+        印刷
+      </button>
+    </div>
+  </section>
 
-    <!-- 集計表示 -->
-    <section class="summary-section">
-        <h2 class="summary-label">予約状況</h2>
-        <div class="summary-meta">
-                  予約申請：
-            <span id="reservationCount">0</span>件
-                ／重複備品：
-            <span id="duplicateItemCount">0</span>件
-        </div>
-        <div class="duplicate-summary">
-            <strong>利用期間が重なっている備品</strong>
-            <div
-                id="duplicateList"
-                class="duplicate-list"
-                aria-live="polite">
-                なし
-            </div>
-        </div>
-    </section>
-    <!-- 予約一覧 -->
-    <section>
-        <h2>予約一覧</h2><P>青：優先利用　　赤：利用調整必要　　緑：利用予定</p>
-        <div
-            id="equipmentList"
-            class="equipment-list"
-            aria-live="polite">
-        </div>
-    </section>
-    <!-- フッター -->
-    <footer>
-        <p>
-            お問い合わせ：生涯学習課
-            （内線 370・371・372）
-        </p>
-    </footer>
-    <script src="./js/備品マスタ.js"></script>
-    <script src="./js/部署マスタ.js"></script>
-    <script src="./js/備品貸出一覧.js"></script>
+  <!-- 集計表示 -->
+  <section class="summary-section">
+    <h2 class="summary-label">予約状況</h2>
+    <div class="summary-meta">
+      予約申請：
+      <span id="reservationCount">0</span>件
+        ／重複備品：
+      <span id="duplicateItemCount">0</span>件
+    </div>
+    <div class="duplicate-summary">
+      <strong>利用期間が重なっている備品</strong>
+      <div
+        id="duplicateList"
+        class="duplicate-list"
+        aria-live="polite">
+        なし
+      </div>
+    </div>
+  </section>
+
+  <!-- 予約一覧 -->
+  <section>
+    <h2>予約一覧</h2>
+      <P>
+        <span class="priority-earlier-note">青：優先利用</span>
+        <span class="priority-later-note">赤：利用調整要</span>
+        <span class="priority-none-note">緑：利用予定</span>
+      </p>
+    <div
+      id="equipmentList"
+      class="equipment-list"
+      aria-live="polite">
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer>
+      <p>
+          お問い合わせ：生涯学習課
+          （内線 370・371・372）
+      </p>
+  </footer>
 </body>
 </html>
