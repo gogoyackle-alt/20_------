@@ -181,6 +181,11 @@ function setDefaultDateTime() {
   end.setHours(end.getHours() + 1);
   startDateTimeInput.value = formatDateTime10Min(start);
   endDateTimeInput.value = formatDateTime10Min(end);
+
+  equipmentIdSelect.dataset.original = '';
+  departmentIdSelect.dataset.original = '';
+  startDateTimeInput.dataset.original = '';
+  endDateTimeInput.dataset.original = '';
 }
 
 /*
@@ -277,7 +282,13 @@ function renderDuplicateSummary(equipmentData) {
   duplicateList.innerHTML =
     duplicateEquipments
       .map(renderDuplicateEquipment)
+      .join('');
+/*
+  duplicateList.innerHTML =
+    duplicateEquipments
+      .map(renderDuplicateEquipment)
       .join('<br>');
+*/
 }
 
 /* 備品の予約が重複しているか判定 */
@@ -309,7 +320,36 @@ function hasOverlap(current, other) {
   return currentStart < otherEnd && otherStart < currentEnd;
 }
 
-/* 予約期間が重なっている利用部署の備品別一覧表示 */
+/* 予約期間が重なっている利用部署の備品別一覧表示(グリッドにして3列化) */
+function renderDuplicateEquipment(equipment) {
+  const itemReservations =
+    reservationsList.filter(
+      reservation => reservation.equipmentId === equipment.id
+    );
+
+  const overlaps =
+    getOverlapPairs(itemReservations)
+      .map(pair => {
+        const departmentIds = [
+          pair.reservation.departmentId,
+          pair.other.departmentId
+        ].sort((a,b) => a.localeCompare(b,'ja'));
+
+        return departmentIds
+          .map(getDepartmentName)
+          .join('⇔');
+      });
+
+  return `
+    <div class="duplicate-item">
+      <strong>${getEquipmentName(equipment.id)}</strong><br>
+      ${[...new Set(overlaps)]
+        .map(item => `・${item}`)
+        .join('<br>')}
+    </div>
+  `;
+}
+/*
 function renderDuplicateEquipment(equipment) {
 
   const itemReservations =
@@ -337,6 +377,7 @@ function renderDuplicateEquipment(equipment) {
       .join('）<br>（')}）
   `;
 }
+*/
 
 /* 備品全体の重複ペア取得 */
 function getOverlapPairs(itemReservations) {
@@ -908,22 +949,51 @@ function createReservation() {
 
 /* 選択肢の色を変える */
 function controlChangeColor(event) {
+  const control = event.target;
+
+  if (control.value === '') {
+    control.style.color = 'red';
+    return;
+  }
+
+  if (control.dataset.original === '') {
+    control.style.color = 'blue';
+    control.dataset.original = control.value;
+    return;
+  } else {
+    if (control.dataset.original === control.value) {
+      control.style.color = 'blue';
+    } else {
+      control.style.color = 'red';
+    }
+    control.dataset.original = control.value;
+  }
+}
+/*
+function controlChangeColor(event) {
 
   const eventTarget = event.target;
 
   if (eventTarget.value === '') {
-    eventTarget.style.color = '';
+    eventTarget.style.color = 'red';
   } else {
     eventTarget.style.color = 'blue';
   }
 }
+*/
 
 addBtn.addEventListener('click',addReservation);
 printBtn.addEventListener('click',() => window.print());
-equipmentIdSelect.addEventListener('change',controlChangeColor);
-departmentIdSelect.addEventListener('change',controlChangeColor);
-startDateTimeInput.addEventListener('change',controlChangeColor);
-endDateTimeInput.addEventListener('change',controlChangeColor);
+/*
+equipmentIdSelect.addEventListener('input',controlChangeColor);
+departmentIdSelect.addEventListener('input',controlChangeColor);
+startDateTimeInput.addEventListener('input',controlChangeColor);
+endDateTimeInput.addEventListener('input',controlChangeColor);
+*/
+equipmentIdSelect.addEventListener('focus',controlChangeColor);
+departmentIdSelect.addEventListener('focus',controlChangeColor);
+startDateTimeInput.addEventListener('focus',controlChangeColor);
+endDateTimeInput.addEventListener('focus',controlChangeColor);
 
 setupEquipmentSelect();
 setupDepartmentSelect();

@@ -15,6 +15,7 @@
 
   --text: #333;
   --text-sub: #666;
+  --text-required: #e70c30;
 
   --border: #8496c0;
   --shadow: 0 2px 8px rgba(0,0,0,.08);
@@ -53,6 +54,7 @@ body{
   color:var(--text);
   line-height:1.6;
   padding:20px;
+  min-width:1200px;
 }
 
 /* =========================
@@ -110,14 +112,14 @@ section h2{
   color:var(--priority-earlier-text)
 }
 .priority-earlier-note:hover{
-    background:#dbeafe;
+  background:#dbeafe;
 }
 .priority-later-note{
   background:var(--priority-later-bg);
   color:var(--priority-later-text);
 }
 .priority-later-note:hover{
-    background:#ffe0e0;
+  background:#ffe0e0;
 }
 .priority-none-note,
 .priority-earlier-note,
@@ -159,6 +161,9 @@ section h2{
 .field label{
   font-weight:600;
   margin-bottom:6px;
+}
+.field select,input{
+  color:var(--text-required);
 }
 /* 備考だけ次の行全体を使用 */
 .memo-field{
@@ -274,6 +279,27 @@ button:disabled:hover{
   margin-top:10px;
 }
 
+/*グリッドにして3列化 */
+.duplicate-list{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  overflow-x:auto;
+  overflow-y:hidden;
+}
+
+.duplicate-item{
+  padding:8px;
+/*  background:#fffdf2; */
+  background:#fff8e1;
+/*  border-left:4px solid #f57c00; */
+  border-left:4px solid #ffe082;
+  border-radius:4px;
+  min-width:250px;
+  white-space:nowrap;
+  overflow-x:auto;
+}
+/*
 .duplicate-list{
   margin-top:8px;
   padding:10px;
@@ -281,7 +307,7 @@ button:disabled:hover{
   border:1px solid #ffe082;
   border-radius:6px;
 }
-
+*/
 /* =========================
    Equipment Area
 ========================= */
@@ -342,6 +368,7 @@ button:disabled:hover{
 .reservation-table th{
   text-align:left;
   white-space:nowrap;
+  overflow-x:auto;
 }
 /* 予約一覧テーブルデータセル */
 .reservation-table td{
@@ -366,19 +393,16 @@ button:disabled:hover{
 /* 備考欄（枠を固定で指定しないと画面が小さくなるとボタンと重なる？）  */
 .reservation-table th:nth-child(4),
 .reservation-table td:nth-child(4){
-  width:300px;
+  width:350px;
 }
 .memo-cell{ /* nth-child(4)で枠をとっているので、何を指定しても意味がない？ */
-/*    min-width:220px;
-    white-space: nowrap; */
-  width:auto;
-  word-break:break-word;
+  width:350px;
 }
 /* 操作欄 */
 .reservation-table th:last-child,
 .reservation-table td:last-child {
-  width: 150px;
-  white-space: nowrap;
+  width: 200px;
+  white-space:nowrap;
 }
 
 /* 利用予定・データセル */
@@ -431,7 +455,6 @@ tr:not(.editing-row).priority-later:hover td:first-child {
 /* 操作列 */
 .action-cell {
   width:100%;
-  white-space:nowrap;     /*親要素（.action-buttons）でflex-direction:column;にすると効かなくなる*/
 }
 
 /* 部署が次に移った場合のデータセル（行） */
@@ -535,6 +558,7 @@ footer{
 /* =========================
    Mobile
 ========================= */
+/*
 @media (max-width:768px){
 
   header{
@@ -576,6 +600,7 @@ footer{
     width:100%;
   }
 }
+*/
 
 /* =========================
    Print
