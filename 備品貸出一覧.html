@@ -17,14 +17,14 @@
   <!-- ヘッダー -->
   <header>
     <div class="left-clear-box">
-      <p>生涯学習課</p>
+      <span id="superviseDepartment"></span>
     </div>
     <div class="center-clear-box">
       <p class="header-subtitle">備品予約システム</p>
       <h1>備品貸出予約一覧</h1>
     </div>
     <div class="right-clear-box">
-      <span id="currentMonth"></span>
+      <span id="currentDate"></span>
     </div>
   </header>
 
@@ -39,7 +39,6 @@
       <select
         id="equipmentIdSelect"
         required>
-<!--        <option value="" data-orignal="">選択してください</option>  -->
         <option value="" data-orignal="">選択してください</option>
       </select>
     </div>
@@ -50,7 +49,6 @@
       <select
         id="departmentIdSelect"
         required>
-<!--        <option value="">選択してください</option>  -->
         <option value="" data-orignal="">選択してください</option>
       </select>
     </div>
@@ -58,10 +56,6 @@
       <label for="startDateTimeInput">
         利用開始日時
       </label>
-<!--      <input
-        type="datetime-local"
-        id="startDateTimeInput"
-        required>  -->
       <input
         type="datetime-local"
         id="startDateTimeInput"
@@ -72,10 +66,6 @@
       <label for="endDateTimeInput">
         利用終了日時
       </label>
-<!--      <input
-        type="datetime-local"
-        id="endDateTimeInput"
-        required>  -->
       <input
         type="datetime-local"
         id="endDateTimeInput"
@@ -140,7 +130,7 @@
   <!-- フッター -->
   <footer>
       <p>
-          お問い合わせ：生涯学習課
+          お問い合わせ：<span id="footerSuperviseDepartment"></span>
           （内線 370・371・372）
       </p>
   </footer>

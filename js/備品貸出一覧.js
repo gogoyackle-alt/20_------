@@ -171,9 +171,9 @@ function loadReservations() {
 }
 
 /*
- * 初期日時設定
+ * 初期入力内容設定
  */
-function setDefaultDateTime() {
+function setDefaultData() {
 
   const start = new Date();
   const end = new Date(start);
@@ -283,12 +283,6 @@ function renderDuplicateSummary(equipmentData) {
     duplicateEquipments
       .map(renderDuplicateEquipment)
       .join('');
-/*
-  duplicateList.innerHTML =
-    duplicateEquipments
-      .map(renderDuplicateEquipment)
-      .join('<br>');
-*/
 }
 
 /* 備品の予約が重複しているか判定 */
@@ -349,35 +343,6 @@ function renderDuplicateEquipment(equipment) {
     </div>
   `;
 }
-/*
-function renderDuplicateEquipment(equipment) {
-
-  const itemReservations =
-    reservationsList.filter(
-      reservation => reservation.equipmentId === equipment.id
-    );
-
-  const overlaps =
-    getOverlapPairs(itemReservations)
-      .map(pair => {
-
-        const departmentIds = [
-          pair.reservation.departmentId,
-          pair.other.departmentId
-        ].sort((a, b) => a.localeCompare(b, 'ja'));
-
-        return departmentIds
-          .map(getDepartmentName)
-          .join('⇔');
-      });
-
-  return `
-    ● ${getEquipmentName(equipment.id)}<br>
-    （${[...new Set(overlaps)]
-      .join('）<br>（')}）
-  `;
-}
-*/
 
 /* 備品全体の重複ペア取得 */
 function getOverlapPairs(itemReservations) {
@@ -915,9 +880,19 @@ function addReservation() {
   createReservation();
   // 保存
   saveReservations(reservationsList);
-  // 備品選択だけ初期化
-  equipmentIdSelect.selectedIndex = 0;
-  equipmentIdSelect.style.color =''
+
+  // 予約登録の入力値を保存
+  equipmentIdSelect.dataset.original = equipmentIdSelect.value;
+  departmentIdSelect.dataset.original = departmentIdSelect.value;
+  startDateTimeInput.dataset.original = startDateTimeInput.value;
+  endDateTimeInput.dataset.original = endDateTimeInput.value;
+
+  // 予約登録の入力欄を青に戻す
+  equipmentIdSelect.style.color ='blue';
+  departmentIdSelect.style.color ='blue';
+  startDateTimeInput.style.color ='blue';
+  endDateTimeInput.style.color ='blue';
+
   // 予約一覧を再描画
   renderList();
 }
@@ -949,6 +924,7 @@ function createReservation() {
 
 /* 選択肢の色を変える */
 function controlChangeColor(event) {
+
   const control = event.target;
 
   if (control.value === '') {
@@ -956,58 +932,32 @@ function controlChangeColor(event) {
     return;
   }
 
-  if (control.dataset.original === '') {
-    control.style.color = 'blue';
-    control.dataset.original = control.value;
-    return;
-  } else {
-    if (control.dataset.original === control.value) {
-      control.style.color = 'blue';
-    } else {
-      control.style.color = 'red';
-    }
-    control.dataset.original = control.value;
-  }
+  control.style.color =
+  control.dataset.original === ''
+  ? 'blue'
+  : control.style.color =
+    control.value === control.dataset.original
+    ? 'blue'
+    : 'red';
 }
-/*
-function controlChangeColor(event) {
-
-  const eventTarget = event.target;
-
-  if (eventTarget.value === '') {
-    eventTarget.style.color = 'red';
-  } else {
-    eventTarget.style.color = 'blue';
-  }
-}
-*/
 
 addBtn.addEventListener('click',addReservation);
 printBtn.addEventListener('click',() => window.print());
-/*
-equipmentIdSelect.addEventListener('input',controlChangeColor);
-departmentIdSelect.addEventListener('input',controlChangeColor);
+
+equipmentIdSelect.addEventListener('change',controlChangeColor);
+departmentIdSelect.addEventListener('change',controlChangeColor);
 startDateTimeInput.addEventListener('input',controlChangeColor);
 endDateTimeInput.addEventListener('input',controlChangeColor);
-*/
-equipmentIdSelect.addEventListener('focus',controlChangeColor);
-departmentIdSelect.addEventListener('focus',controlChangeColor);
-startDateTimeInput.addEventListener('focus',controlChangeColor);
-endDateTimeInput.addEventListener('focus',controlChangeColor);
 
 setupEquipmentSelect();
 setupDepartmentSelect();
 loadReservations();
-setDefaultDateTime();
+setDefaultData();
 renderList();
 
 window.editReservation = editReservation;
 window.deleteReservation = deleteReservation;
-document.getElementById('currentMonth').textContent =
-  new Intl.DateTimeFormat(
-      'ja-JP',
-      {
-          year: 'numeric',
-          month: 'long'
-      }
-  ).format(new Date())
+document.getElementById('currentDate').textContent =
+  new Intl.DateTimeFormat('ja-JP', {dateStyle: 'full'}).format(new Date());
+document.getElementById('superviseDepartment').textContent = getDepartmentName('DEP001');
+document.getElementById('footerSuperviseDepartment').textContent = getDepartmentName('DEP001');
