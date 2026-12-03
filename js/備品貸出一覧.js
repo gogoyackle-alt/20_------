@@ -233,7 +233,8 @@ function renderList() {
     return;
   }
 
-  const items = equipmentData.map(
+  const html= equipmentData
+  .map(
     (equipment) => {const itemReservations = reservationsList.filter(
       reservation => reservation.equipmentId === equipment.id)
       .sort((a, b) => {
@@ -255,12 +256,13 @@ function renderList() {
       
       return renderEquipmentCard(equipment,itemReservations);
     }
-  );
+  )
+  .join('');
 
   // 備品名一覧表示
   if (equipmentList) {
-    equipmentList.innerHTML = items.join('');
-  }else {
+    equipmentList.innerHTML = html;
+  } else {
     console.error('equipmentList要素が見つかりません。');
   }
 }
@@ -391,9 +393,14 @@ function getOverlapPairs(itemReservations) {
 function getDepartmentName(departmentId) {
 
   const departments = getDepartments();
-  const department = departments.find(item => item.id === departmentId);
+  const department = 
+        departments
+        .find(item =>
+        item.id === departmentId);
 
-  return department? department.name : '不明部署';
+  return department
+       ? department.name
+       : '不明部署';
 }
 
 /*
@@ -404,16 +411,18 @@ function getDepartmentName(departmentId) {
 function getEquipmentName(equipmentId) {
 
   const equipments = getEquipments();
-  const equipment = equipments.find(item => item.id === equipmentId);
+  const equipment =
+        equipments
+        .find(item =>
+        item.id === equipmentId);
 
-  return equipment? equipment.name : '削除済備品';
+  return equipment
+       ? equipment.name
+       : '削除済備品';
 }
 
 /* 予約一覧の組立 */
 function renderEquipmentCard(equipment,itemReservations) {
-
-  let previousDepartmentId = null;
-
   return `
   <article class="equipment-card">
     <div class="equipment-header">
@@ -432,55 +441,7 @@ function renderEquipmentCard(equipment,itemReservations) {
           </tr>
         </thead>
         <tbody>
-        ${itemReservations.length > 0 ?
-          itemReservations.map((reservation) => {
-            const classDepartmentChange =
-              previousDepartmentId && previousDepartmentId !== reservation.departmentId
-                ? 'department-change' : '';
-
-            previousDepartmentId = reservation.departmentId;
-
-            // class名：'priority-earlier' : 'priority-later' : 'priority-none'
-            let classPriority = getReservationPriority(reservation, equipment.id);
-
-            if (reservation.reservationId === editingReservationId) {
-
-              const overlapInfos = getOverlapInfos(editingDraft, equipment.id);
-              
-              if (overlapInfos.length === 0) {
-                classPriority = 'priority-none';
-              }
-
-              return renderEditingRow(editingDraft,overlapInfos);
-
-            }else{
-              
-              const overlapInfos = getOverlapInfos(reservation, equipment.id);
-              
-              if (overlapInfos.length === 0) {
-                classPriority = 'priority-none';
-              }
-
-              const isOtherReservation =
-                editingReservationId !== null &&
-                editingReservationId !== reservation.reservationId;
-
-              return renderReservationRow(reservation,
-                                          classPriority,
-                                          classDepartmentChange,
-                                          isOtherReservation,
-                                          overlapInfos);
-            }
-          })
-          .join('')
-        : `
-          <tr>
-            <td colspan="5" class="empty-message">
-              この備品の予約はありません
-            </td>
-          </tr>
-          `
-        }
+        ${buildEquipmentViewModel(equipment,itemReservations)}
         </tbody>
       </table>
     </div>
@@ -488,41 +449,61 @@ function renderEquipmentCard(equipment,itemReservations) {
   `;
 }
 
-/*
- * 予約の優先順位を判定する
- * reservation: 現在の予約オブジェクト
- * equipmentId: 備品ID
- * return: 'earlier' または 'later'
- */
-function getReservationPriority(reservation, equipmentId) {
+/* 予約一覧データの組立 */
+function buildEquipmentViewModel(equipment,itemReservations) {
 
-  const sameEquipmentReservations = reservationsList.filter(
-    (item) => item.equipmentId === equipmentId
-  );
+  // HTML文字列を格納する変数を初期化
+  let htmlString = ''; 
+  // 前回の利用部署ID
+  let previousDepartmentId = null;
 
-  const earlier = sameEquipmentReservations.filter((item) => {
-    return (
-      hasOverlap(reservation, item) &&
-      new Date(item.startDateTime).getTime() < new Date(reservation.startDateTime).getTime()
-    );
-  });
+  if (itemReservations.length > 0) {
+      itemReservations.forEach((reservation) => {
+      if(reservation.reservationId === editingReservationId){
 
-  if (earlier.length > 0) {
-    return 'priority-later';
+        const overlapInfos = getOverlapInfos(editingDraft, equipment.id);
+        
+        htmlString += renderEditingRow(editingDraft,overlapInfos);
+      }else{
+        
+        // class名：'priority-earlier' : 'priority-later' : 'priority-none'
+        let classPriority = 'priority-none';
+        const overlapInfos = getOverlapInfos(reservation, equipment.id);
+
+        if (overlapInfos.length !== 0) {
+          classPriority = getReservationPriority(overlapInfos, reservation, equipment.id);
+        }
+
+        const classDepartmentChange =
+              previousDepartmentId &&
+              previousDepartmentId !== reservation.departmentId
+              ? 'department-change'
+              : '';
+
+        previousDepartmentId = reservation.departmentId;
+
+        const isOtherReservation =
+              editingReservationId !== null &&
+              editingReservationId !== reservation.reservationId;
+
+        htmlString += renderReservationRow(reservation,
+                                           classPriority,
+                                           classDepartmentChange,
+                                           isOtherReservation,
+                                           overlapInfos);
+      }
+    })
+  }else{
+    htmlString +=
+    `
+    <tr>
+      <td colspan="5" class="empty-message">
+        この備品の予約はありません
+      </td>
+    </tr>
+    `
   }
-
-  const sameStart = sameEquipmentReservations.filter((item) => {
-    return (
-      hasOverlap(reservation, item) &&
-      new Date(item.startDateTime).getTime() === new Date(reservation.startDateTime).getTime()
-    );
-  });
-
-  if (sameStart.length > 0 && sameStart[0] !== reservation) {
-    return 'priority-later';
-  }
-
-  return 'priority-earlier';
+  return htmlString;
 }
 
 /*
@@ -551,6 +532,7 @@ function getOverlapInfos(reservation, equipmentId) {
       );
 
       return {
+        equipmentId: item.equipmentId,
         departmentId: item.departmentId,
         overlapStart,
         overlapEnd
@@ -587,38 +569,38 @@ function getComparisonReservations(reservation){
 
 /*
  * 編集行を生成する
- * reservation: 現在の予約オブジェクト
+ * editingDraft: 現在の予約オブジェクトの下書きデータ
  * equipmentId: 備品ID
  * return: html文字列
  */
-function renderEditingRow(reservation,overlapInfos) {
+function renderEditingRow(editingDraft,overlapInfos) {
   return `
   <tr class="editing-row">
     <td>
       <input 
         type="hidden"
-        id="department-${reservation.reservationId}"
-        value="${reservation.departmentId}"
+        id="department-${editingDraft.reservationId}"
+        value="${editingDraft.departmentId}"
         disabled>
-        ${getDepartmentName(reservation.departmentId)}
+        ${getDepartmentName(editingDraft.departmentId)}
       <!-- start 利用部署の付け替えを行う場合に備えて残しておく
       <select
-        id="department-${reservation.reservationId}">
-        ${getDepartments().map((option) => `<option value="${option.id}" ${reservation.departmentId === option.id ? 'selected' : ''}>${option.name}</option>`).join('')}
+        id="department-${editingDraft.reservationId}">
+        ${getDepartments().map((option) => `<option value="${option.id}" ${editingDraft.departmentId === option.id ? 'selected' : ''}>${option.name}</option>`).join('')}
       </select>
        end 利用部署の付け替えを行う場合に備えて残しておく-->
     </td>
     <td>
       <input
         type="datetime-local"
-        id="start-${reservation.reservationId}"
+        id="start-${editingDraft.reservationId}"
         value="${editingDraft.startDateTime}"
         oninput="updateEditingField('startDateTime',this.value)">
     </td>
     <td>
       <input
         type="datetime-local"
-        id="end-${reservation.reservationId}"
+        id="end-${editingDraft.reservationId}"
         value="${editingDraft.endDateTime}"
         oninput="updateEditingField('endDateTime',this.value)">
     </td>
@@ -628,7 +610,7 @@ function renderEditingRow(reservation,overlapInfos) {
     </td>
     <td class="action-cell">
       <div class="action-buttons">
-        <button class="save-btn" onclick="saveInlineReservation('${reservation.reservationId}')">保存</button>
+        <button class="save-btn" onclick="saveInlineReservation('${editingDraft.reservationId}')">保存</button>
         <button class="cancel-btn" onclick="cancelInlineEdit()">中止</button>
       </div>
     </td>
@@ -755,6 +737,41 @@ function cancelInlineEdit(){
     editingDraft = null;
     // 予約一覧を再描画
     renderList();
+}
+
+/*
+ * 予約の優先順位を判定する
+ * overlapInfos: 重複情報の配列
+ * equipmentId: 備品ID
+ * return: 'earlier' または 'later'
+ */
+function getReservationPriority(overlapInfos, reservation, equipmentId) {
+
+  const sameEquipmentReservations = overlapInfos.filter(
+    (item) => item.equipmentId === equipmentId
+  );
+
+  const earlier = sameEquipmentReservations.filter((item) => {
+    return (
+      item.overlapStart.getTime() < new Date(reservation.startDateTime).getTime()
+    );
+  });
+
+  if (earlier.length > 0) {
+    return 'priority-later';
+  }
+
+  const sameStart = sameEquipmentReservations.filter((item) => {
+    return (
+      item.overlapStart.getTime() === new Date(reservation.startDateTime).getTime()
+    );
+  });
+
+  if (sameStart.length > 0 && sameStart[0] !== reservation) {
+    return 'priority-later';
+  }
+
+  return 'priority-earlier';
 }
 
 /*
@@ -928,17 +945,15 @@ function controlChangeColor(event) {
   const control = event.target;
 
   if (control.value === '') {
-    control.style.color = 'red';
+    control.style.color = 'orangered';
     return;
   }
 
-  control.style.color =
-  control.dataset.original === ''
+  control.style.color = control.dataset.original === ''
   ? 'blue'
-  : control.style.color =
-    control.value === control.dataset.original
+  : control.style.color = control.value === control.dataset.original
     ? 'blue'
-    : 'red';
+    : 'orangered';
 }
 
 addBtn.addEventListener('click',addReservation);

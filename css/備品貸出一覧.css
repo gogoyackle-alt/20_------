@@ -15,7 +15,7 @@
 
   --text: #333;
   --text-sub: #666;
-  --text-required: #e70c30;
+  --text-required: orangered;
 
   --border: #8496c0;
   --shadow: 0 2px 8px rgba(0,0,0,.08);
@@ -149,14 +149,20 @@ section h2{
   align-items:end;
 }
 .control-panel h2,
-.control-panel .guide,    /* 操作説明欄 */
-.control-panel .toolbar{  /* 操作ボタン欄 */
-  grid-column:1 / -1;
+.control-panel .guide,    /* 操作説明 */
+.control-panel .toolbar,  /* 操作ボタン */
+.memo-field{              /* 備考だけ独立して次の行全体を使用 */
+  grid-column:1 / -1;     /* gridの列(column)方向の始点/終点の位置指定 */
 }
 
+.guide {
+  color:var(--primary);
+}
+
+/* 各入力欄 */
 .field{
   display:flex;           /* flex(フレキシブルボックス)レイアウト指定 */
-  flex-direction:column;  /* 配置方向は縦並び */
+  flex-direction:column;  /* .field毎の配置方向は縦並びなので、各フィールドは横に並ぶ */
 }
 .field label{
   font-weight:600;
@@ -165,9 +171,15 @@ section h2{
 .field select,input{
   color:var(--text-required);
 }
-/* 備考だけ次の行全体を使用 */
-.memo-field{
-  grid-column:1 / -1;     /* gridの列(column)方向の始点/終点の位置指定 */ 
+
+/* =========================
+   Toolbar
+========================= */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
 }
 
 /* =========================
@@ -210,7 +222,7 @@ button:active{
 .action-buttons{
   display:flex;
   flex-direction:row;       /* 子要素を横方向に並べる*/
-  flex-wrap: nowrap;        /* 折り返しをしないにしてるけど、画面を小さくすると折り返す　何故？ */
+  flex-wrap: nowrap;
   gap:4px;
 }
 
@@ -290,24 +302,14 @@ button:disabled:hover{
 
 .duplicate-item{
   padding:8px;
-/*  background:#fffdf2; */
   background:#fff8e1;
-/*  border-left:4px solid #f57c00; */
   border-left:4px solid #ffe082;
   border-radius:4px;
   min-width:250px;
   white-space:nowrap;
   overflow-x:auto;
 }
-/*
-.duplicate-list{
-  margin-top:8px;
-  padding:10px;
-  background:#fff8e1;
-  border:1px solid #ffe082;
-  border-radius:6px;
-}
-*/
+
 /* =========================
    Equipment Area
 ========================= */
@@ -390,12 +392,8 @@ button:disabled:hover{
 .reservation-table td:nth-child(3){
   width:170px;
 }
-/* 備考欄（枠を固定で指定しないと画面が小さくなるとボタンと重なる？）  */
-.reservation-table th:nth-child(4),
-.reservation-table td:nth-child(4){
-  width:350px;
-}
-.memo-cell{ /* nth-child(4)で枠をとっているので、何を指定しても意味がない？ */
+/* 備考欄 */
+.memo-cell{
   width:350px;
 }
 /* 操作欄 */
@@ -405,6 +403,9 @@ button:disabled:hover{
   white-space:nowrap;
 }
 
+/* =================================
+   Effects for Priority Rows
+================================= */
 /* 利用予定・データセル */
 .priority-none td{
   background: var(--priority-none-bg);
@@ -442,17 +443,19 @@ tr:not(.editing-row).priority-later:hover td:first-child {
   border-left:6px solid #1139e9;
 }
 
+/* ⚠ */
 .warning-icon {
   color: #f0ad00;
   font-weight: bold;
 }
 
-/* 部署変更列 */
+/* 調整部署 */
 .adjust-department {
   color: #dc3545;
   font-weight: bold;
 }
-/* 操作列 */
+
+/* 操作セル（予約変更/予約取消|保存/中止） */
 .action-cell {
   width:100%;
 }
@@ -506,9 +509,7 @@ tr:not(.editing-row).priority-later:hover td:first-child {
   box-shadow:0 0 0 4px rgba(255,87,34,0.25);
 }
 
-/* =================================
-   Hover Effects for Priority Rows
-================================= */
+/* 編集中表示 */
 .editing-indicator {
   font-weight: bold;
   font-size: 1.2rem;
@@ -537,16 +538,6 @@ tr:not(.editing-row).priority-later:hover td:first-child {
 }
 
 /* =========================
-   Toolbar
-========================= */
-.toolbar {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-
-/* =========================
    Footer
 ========================= */
 footer{
@@ -554,53 +545,6 @@ footer{
   color:var(--text-sub);
   margin-top:20px;
 }
-
-/* =========================
-   Mobile
-========================= */
-/*
-@media (max-width:768px){
-
-  header{
-    grid-template-columns:1fr;
-  }
-  .left-clear-box,
-  .center-clear-box,
-  .right-clear-box{
-    text-align:center;
-  }
-
-  body{
-    padding:12px;
-  }
-
-  .equipment-header{
-    flex-direction:column;
-    align-items:flex-start;
-    gap:10px;
-  }
-  .equipment-table-wrap{
-    overflow-x:auto;
-  }
-  .reservation-table{
-    min-width:700px;
-  }
-  .reservation-table th,
-  .reservation-table td{
-    font-size:0.9rem;
-    padding:6px;
-  }
-  .memo-cell{
-    min-width:180px;
-  }
-  .action-buttons{
-    flex-direction:column;
-  }
-  .action-buttons button{
-    width:100%;
-  }
-}
-*/
 
 /* =========================
    Print
