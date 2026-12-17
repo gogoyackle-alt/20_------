@@ -1,6 +1,10 @@
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
+
+/* =========================
+   基本設定
+========================= */
 
 :root {
   --page-bg: #f5f5f2;
@@ -18,21 +22,6 @@ body {
   font-family: "Yu Gothic", "YuGothic", sans-serif;
 }
 
-header {
-  width: min(1100px, calc(100% - 32px));
-  margin: 20px auto;
-  text-align: center;
-}
-
-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: min(1100px, calc(100% - 32px));
-  margin: 0 auto;
-  padding: 12px 0;
-}
-
 h1,
 h2,
 h3,
@@ -40,158 +29,230 @@ p {
   margin: 0;
 }
 
+/* =========================
+   ヘッダー・フッター
+========================= */
+
+header {
+  width: min(1100px, calc(100% - 32px));
+  margin: 20px auto;
+  text-align: center;
+}
+
 h1 {
   color: var(--accent);
 }
 
-    main {
-      width: min(1100px, calc(100% - 32px));
-      margin: 0 auto 32px;
-      padding: 24px;
-      background: var(--panel-bg);
-      border-radius: 12px;
-      border: 2px solid var(--line);
-      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
-    }
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 12px 0;
+}
 
-    .control-panel {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 16px;
-      padding: 16px;
-      border-radius: 10px;
-      background: var(--accent-soft);
-      margin-bottom: 24px;
-    }
+.center-clear-box {
+  text-align: center;
+}
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+/* =========================
+   メイン領域
+========================= */
 
-    .field label {
-      font-weight: bold;
-    }
+main {
+  width: min(1100px, calc(100% - 32px));
+  margin: 0 auto 32px;
+  padding: 24px;
+  background: var(--panel-bg);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
 
-    .field input {
-      min-height: 42px;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
+/* =========================
+   備品追加
+========================= */
 
-    .add-btn {
-      min-width: 140px;
-      height: 42px;
-      align-self: end;
-      border: none;
-      border-radius: 10px;
-      background: #2196f3;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
+.control-panel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+}
 
-    .add-btn:hover {
-      background: #0b83e6;
-    }
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
-    .equipment-list {
-      display: grid;
-      gap: 16px;
-    }
+.field label {
+  font-weight: bold;
+}
 
-    .equipment-card {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 16px;
-      background: white;
-    }
+.field input {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
 
-    .equipment-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
+.add-btn {
+  min-width: 140px;
+  height: 42px;
+  align-self: end;
+  border: none;
+  border-radius: 10px;
+  background: #2196f3;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    .equipment-name {
-      font-size: 1.15rem;
-      font-weight: bold;
-    }
+.add-btn:hover {
+  background: #0b83e6;
+}
 
-    .status-select {
-      min-width: 140px;
-      padding: 8px;
-      border-radius: 6px;
-    }
+/* =========================
+   備品一覧
+========================= */
 
-    .action-buttons {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
+.equipment-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
 
-    .save-btn {
-      background: #4caf50;
-      color: white;
-    }
+.equipment-card {
+  padding: 16px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
 
-    .delete-btn {
-      background: #ef5350;
-      color: white;
-    }
+.equipment-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 12px;
+}
 
-    .save-btn,
-    .delete-btn {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+/* 削除ボタンの配置 */
+.delete-area {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
 
-    .save-btn:hover {
-      background: #3e9b42;
-    }
+.equipment-id {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: #666666;
+  font-size: 0.85rem;
+  font-weight: normal;
+}
 
-    .delete-btn:hover {
-      background: #d32f2f;
-    }
+.equipment-name {
+  font-size: 1.05rem;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
 
-		.status-area {
-		  display: flex;
-		  align-items: center;
-		  gap: 12px;
-		  margin-top: 12px;
-		}
+/* =========================
+   状態表示
+========================= */
 
-		.status-area label {
-		  font-weight: bold;
-		  min-width: 50px;
-		}
+.status-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
 
-		.status-select {
-		  flex: 1;
-		}
+.status-area label {
+  min-width: 50px;
+  font-weight: bold;
+}
 
-    .status-available {
-      color: #2e7d32;
-      font-weight: bold;
-    }
+.status-select {
+  flex: 1;
+  min-width: 140px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
 
-    .status-broken {
-      color: #d62828;
-      font-weight: bold;
-    }
+.status-available {
+  color: #2e7d32;
+  font-weight: bold;
+}
 
-    .status-disabled {
-      color: #666;
-      font-weight: bold;
-    }
+.status-broken {
+  color: #d62828;
+  font-weight: bold;
+}
 
-    .right-clear-box {
-      width: 48%;
-      margin-left: auto;
-    }
+.status-disabled {
+  color: #666666;
+  font-weight: bold;
+}
+
+/* =========================
+   ボタン
+========================= */
+
+.delete-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #ef5350;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.delete-btn:hover {
+  background: #d32f2f;
+}
+
+/* =========================
+   スマートフォン対応
+========================= */
+
+@media screen and (max-width: 900px) {
+  .equipment-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .equipment-list {
+    grid-template-columns: 1fr;
+  }
+
+  main {
+    padding: 16px;
+  }
+
+  .control-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .add-btn {
+    width: 100%;
+  }
+
+  .equipment-header {
+    align-items: flex-start;
+  }
+
+  .equipment-name {
+    font-size: 1rem;
+  }
+}

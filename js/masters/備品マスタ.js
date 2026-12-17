@@ -106,12 +106,36 @@ const EQUIPMENT_MASTER = [
   }
 ];
 
+
 /**
- *  備品マスタをロードする
+ * 備品マスタを取得する
+ * localStorageに保存データがあれば、そちらを優先する
+ *
  * @returns {Array<equipmentData>} 備品マスタ
  */
 function getEquipments() {
-    return EQUIPMENT_MASTER;
+  const savedData = localStorage.getItem(
+    EQUIPMENT_STORAGE_KEY
+  );
+
+  if (savedData) {
+    try {
+      /** @type {Array<equipmentData>} */
+      const parsedData = JSON.parse(savedData);
+
+      if (Array.isArray(parsedData)) {
+        return parsedData;
+      }
+    } catch (error) {
+      console.error(
+        '備品マスタの読み込みに失敗しました',
+        error
+      );
+    }
+  }
+
+  // 保存データがなければ初期マスタを返す
+  return EQUIPMENT_MASTER;
 }
 
 /**

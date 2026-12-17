@@ -2,54 +2,64 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <title>備品貸出管理</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="備品の貸出不可指定並びに貸出可能備品の追加" />
-  <meta name="keywords" content="長洲町生涯学習課, 備品貸出管理" />
-  <link rel="stylesheet" href="./css/備品貸出管理.css" />
+  <meta name="description" content="備品の貸出可否の管理および備品の追加">
+  <meta name="keywords" content="長洲町生涯学習課, 備品貸出管理">
 
+  <title>備品貸出管理</title>
+
+  <link rel="stylesheet" href="./css/共通.css">
+  <link rel="stylesheet" href="./css/備品貸出管理.css">
+
+  <!-- マスタ・共通処理 -->
+  <script defer src="./js/masters/備品マスタ.js"></script>
+  <script defer src="./js/masters/部署マスタ.js"></script>
+  <script defer src="./js/common/strage.js"></script>
+  <script defer src="./js/common/dateUtils.js"></script>
+  <script defer src="./js/予約共通処理.js"></script>
+
+  <!-- 画面固有処理 -->
+  <script defer src="./js/備品貸出管理.js"></script>
 </head>
 
 <body>
+  <header>
+    <h1>備品貸出管理</h1>
+  </header>
 
-<header>
-  <h1>備品貸出管理</h1>
-</header>
-
-<main>
-
-  <section class="control-panel">
-
-    <div class="field">
-      <label for="equipmentName">
-        新規備品名
-      </label>
-
-      <input
-        id=equipmentId
-        name="equipmentName"
-        type="text"
-        placeholder="例：ワイヤレスマイク③">
-    </div>
-
-    <button id="addBtn" class="add-btn">
-      ＋ 備品追加
-    </button>
-
-  </section>
-
-  <section class="equipment-list">
-  </section>
-
-    </main>
-
-    <footer>
-      <div class="right-clear-box">
-        <h3>生涯学習課 内線：372,371,370</h3>
+  <main>
+    <!-- 備品追加 -->
+    <section class="control-panel">
+      <div class="field">
+        <label for="equipmentName">新規備品名</label>
+        <input
+          id="equipmentName"
+          name="equipmentName"
+          type="text"
+          placeholder="例：ワイヤレスマイク③"
+          autocomplete="off"
+        >
       </div>
-    </footer>
 
-    <script src="./js/備品マスタ.js"></script>
-    <script src="./js/備品貸出管理.js"></script>
-  </body>
+      <button id="addBtn" class="add-btn" type="button">
+        ＋ 備品追加
+      </button>
+    </section>
+
+    <!-- 備品一覧 -->
+    <section
+      id="equipmentList"
+      class="equipment-list"
+      aria-label="備品一覧"
+    >
+    </section>
+  </main>
+
+  <footer>
+    <p class="center-clear-box">
+        お問い合わせ：<span id="footerSuperviseDepartment"></span>
+        （内線 370・371・372）
+    </p>
+  </footer>
+</body>
 </html>

@@ -46,9 +46,6 @@ const reservationCount = /** @type {HTMLSpanElement} */ (document.getElementById
 /**予約一覧表示要素 */
 const reserveEquipmentList = /** @type {HTMLDivElement} */ (document.getElementById('equipmentList'));
 
-/** 予約追加ボタン */
-const addBtn = /** @type {HTMLButtonElement} */ (document.getElementById('addBtn'));
-
 /**重複備品数 */
 const duplicateItemCount = /** @type {HTMLSpanElement} */ (document.getElementById('duplicateItemCount'));
 
@@ -80,6 +77,9 @@ const duplicateList = /** @type {HTMLDivElement} */ (document.getElementById('du
   /** 利用終了日時 */
   const endDateTimeInput = /** @type {HTMLInputElement} */ (document.getElementById('endDateTimeInput'));
 
+  /** 予約追加ボタン */
+  const addBtn = /** @type {HTMLButtonElement} */ (document.getElementById('addBtn'));
+
   /** 管理表印刷ボタン */
   const printBtn = /** @type {HTMLButtonElement} */ (document.getElementById('printBtn'));
 
@@ -87,11 +87,15 @@ const duplicateList = /** @type {HTMLDivElement} */ (document.getElementById('du
    * 備品選択肢をセットアップする
    */
   function setupEquipmentSelect() {
-    equipmentIdSelect.innerHTML = '<option value="">選択してください</option>';
+    equipmentIdSelect.innerHTML =
+      '<option value="">選択してください</option>';
 
-    const equipments = getEquipments();
+    // 備品ID順に並べ替える（元の配列は変更しない）
+    const equipments = [...getEquipments()].sort(
+      (a, b) => a.id.localeCompare(b.id)
+    );
 
-    equipments.forEach((item) => {
+    equipments.forEach(item => {
       const option = document.createElement('option');
 
       option.value = item.id;
@@ -100,13 +104,16 @@ const duplicateList = /** @type {HTMLDivElement} */ (document.getElementById('du
       if (item.status !== 'available') {
         option.disabled = true;
 
-        let statusLabel = '利用停止';
+        let statusLabel = '利用不可';
 
         if (item.status === 'repair') {
           statusLabel = '修理中';
         }
-        option.textContent = `${item.name}（${statusLabel}）`;
+
+        option.textContent =
+          `${item.name}（${statusLabel}）`;
       }
+
       equipmentIdSelect.appendChild(option);
     });
   }
@@ -486,6 +493,8 @@ function deleteReservation(reservationId) {
   saveReservations(reservationsList);
   renderList();
   editingReservationId = '';
+  /** 予約追加ボタン */
+  const addBtn = /** @type {HTMLButtonElement} */ (document.getElementById('addBtn'));
   addBtn.textContent = '＋ 予約を追加';
 }
 

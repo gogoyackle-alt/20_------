@@ -1,188 +1,342 @@
-'use strict';
-
-const equipmentIdInput =
-    document.getElementById('equipmentId');
-
-const equipmentNameInput =
-    document.getElementById('equipmentName');
-
-// 備品追加ボタン
 (() => {
   'use strict';
 
-  // 備品貸出管理画面専用の変数
-  const addBtn = document.getElementById('addBtn');
+  // =========================
+  // DOM要素
+  // =========================
 
-  // 備品貸出管理画面専用の処理
-  function setupAddButton() {
-    if (!(addBtn instanceof HTMLButtonElement)) {
-      throw new Error('備品追加ボタンが見つかりません。');
-    }
+  const equipmentNameInput =
+    /** @type {HTMLInputElement} */
+    (document.getElementById('equipmentName'));
 
-    addBtn.addEventListener('click',addEquipment);
-  }
+  const addBtn =
+    /** @type {HTMLButtonElement} */
+    (document.getElementById('addBtn'));
 
-  setupAddButton();
-})();
+  const equipmentList =
+    /** @type {HTMLDivElement} */
+    (document.getElementById('equipmentList'));
 
-const equipmentList =
-    document.querySelector('.equipment-list');
+  // =========================
+  // 画面固有データ
+  // =========================
 
-const STORAGE_KEY = 'equipmentMaster';
+  /** @type {Array<equipmentData>} */
+  let equipments = [];
 
-let equipments = [];
+  // =========================
+  // 初期化
+  // =========================
 
-/* 初期データ */
-function initializeEquipments() {
-
-    const savedData =
-        localStorage.getItem(STORAGE_KEY);
-
-    if (savedData) {
-
-        equipments =
-            JSON.parse(savedData);
-
-        return;
-    }
-
-    equipments =
-        EQUIPMENT_MASTER.map(item => ({
-            id: item.id,
-            name: item.name,
-            status: 'available'
-        }));
-
-    saveEquipments();
-}
-
-/* 保存 */
-function saveEquipments() {
-
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(equipments)
+  /**
+   * 備品データを初期化する
+   */
+  function initializeEquipments() {
+    const savedData = localStorage.getItem(
+      EQUIPMENT_STORAGE_KEY
     );
 
-}
+    if (savedData) {
+      try {
+        /** @type {Array<equipmentData>} */
+        const parsedData = JSON.parse(savedData);
 
-/* 状態表示 */
-function getStatusText(status) {
-
-    switch (status) {
-
-        case 'available':
-            return '利用可';
-
-        case 'unavailable':
-            return '利用停止';
-
-        case 'repair':
-            return '修理中';
-
-        default:
-            return '利用可';
-
+        if (Array.isArray(parsedData)) {
+          equipments = parsedData;
+          return;
+        }
+      } catch (error) {
+        console.error(
+          '備品データの読み込みに失敗しました',
+          error
+        );
+      }
     }
 
-}
+    // 保存データがない場合はマスタを初期データにする
+    equipments = getEquipments().map(item => ({
+      ...item
+    }));
 
-/* 一覧表示 */
-function renderEquipmentList() {
+    saveEquipments();
+  }
 
-    equipmentList.innerHTML =
-        equipments
-            .map(item => {
-                return `
-                    <article class="equipment-card">
-                        <div class="equipment-header">
-                            <span class="equipment-name">
-                                ${item.id}. ${item.name}
-                            </span>
-                            <button
-                                class="delete-btn"
-                                onclick="deleteEquipment('${item.id}')">
-                                備品削除
-                            </button>
-                        </div>
-                        <div class="status-area">
-                            <label>状態</label>
-                            <select onchange="updateStatus('${item.id}', this.value)">
-                                <option value="available"
-                                    ${item.status === 'available' ? 'selected' : ''}>
-                                    利用可
-                                </option>
-                                <option value="unavailable"
-                                    ${item.status === 'unavailable' ? 'selected' : ''}>
-                                    利用不可
-                                </option>
-                                <option value="repair"
-                                    ${item.status === 'repair' ? 'selected' : ''}>
-                                    修理中
-                                </option>
-                            </select>
-                        </div>
-                    </article>
-                `;
-            })
-            .join('');
+  /**
+   * 画面を初期化する
+   */
+  function initialize() {
+    initializeEquipments();
 
-}
+    // 予約データを共通処理で読み込む
+    loadReservations();
 
-/* 備品追加 */
-function addEquipment() {
+    renderEquipmentList();
+  }
 
-    const equipmentId =
-        equipmentIdInput.value.trim();
+  // =========================
+  // データ保存
+  // =========================
 
-    const equipmentName =
-        equipmentNameInput.value.trim();
+  /**
+   * 備品データを保存する
+   */
+  function saveEquipments() {
+    localStorage.setItem(
+      EQUIPMENT_STORAGE_KEY,
+      JSON.stringify(equipments)
+    );
+  }
+
+  // =========================
+  // 備品ID採番
+  // =========================
+
+  /**
+   * 新しい備品IDを取得する
+   *
+   * @returns {string} 新しい備品ID
+   */
+  function createEquipmentId() {
+    let number = 1;
+
+    const equipmentIds = new Set(
+      equipments.map(item => item.id)
+    );
+
+    while (equipmentIds.has(
+      `EQ${String(number).padStart(3, '0')}`
+    )) {
+      number++;
+    }
+
+    return `EQ${String(number).padStart(3, '0')}`;
+  }
+
+  // =========================
+  // 備品追加
+  // =========================
+
+  /**
+   * 新しい備品を追加する
+   */
+  function addEquipment() {
+    const equipmentName = equipmentNameInput.value.trim();
 
     if (!equipmentName) {
-
-        alert(
-            '備品名を入力してください。'
-        );
-
-        return;
+      alert('備品名を入力してください。');
+      equipmentNameInput.focus();
+      return;
     }
 
-    if (
-        equipments.some(
-            item => item.name === equipmentName
-            )
-        )
-    {
-        alert(
-            '同名の備品が既にあります'
-        );
-        return;
+    // 同名の備品がないか確認
+    if (equipments.some(
+      item => item.name === equipmentName
+    )) {
+      alert('同名の備品が既に登録されています。');
+      equipmentNameInput.focus();
+      return;
     }
 
     equipments.push({
-        id: equipmentId,
-        name: equipmentName,
-        status: 'available'
+      id: createEquipmentId(),
+      name: equipmentName,
+      status: 'available'
     });
-    equipmentIdInput.value = '';
-    equipmentNameInput.value = '';
 
     saveEquipments();
 
+    equipmentNameInput.value = '';
+
     renderEquipmentList();
+    equipmentNameInput.focus();
+  }
 
-}
+  // =========================
+  // 予約情報取得
+  // =========================
 
-/* 状態変更 */
-function updateStatus(id, status) {
+  /**
+   * 指定した備品の予約情報を取得する
+   *
+   * @param {string} equipmentId 備品ID
+   * @returns {Array<reservationData>} 予約情報
+   */
+  function getReservationInfo(equipmentId) {
+    return reservationsList.filter(
+      reservation =>
+        reservation.equipmentId === equipmentId
+    );
+  }
 
-    const equipment =
-        equipments.find(
-            item => item.id === id
-        );
+  /**
+   * 備品の状態に応じたCSSクラスを取得する
+   *
+   * @param {string} status 備品の状態
+   * @returns {string} CSSクラス名
+   */
+  function getStatusClass(status) {
+    switch (status) {
+      case 'available':
+        return 'status-available';
+
+      case 'unavailable':
+        return 'status-disabled';
+
+      case 'repair':
+        return 'status-broken';
+
+      default:
+        return '';
+    }
+  }
+
+  // =========================
+  // 備品一覧表示
+  // =========================
+
+
+  /**
+   * 備品一覧を表示する
+   */
+  function renderEquipmentList() {
+    equipmentList.replaceChildren();
+
+    const fragment = document.createDocumentFragment();
+
+    // 備品ID順に並べ替える（元の配列は変更しない）
+    const sortedEquipments = [...equipments].sort(
+      (a, b) => a.id.localeCompare(b.id)
+    );
+
+    sortedEquipments.forEach(equipment => {
+      const card = document.createElement('article');
+      card.className = 'equipment-card';
+
+      // =========================
+      // 備品ID・備品名
+      // =========================
+
+      const equipmentHeader = document.createElement('div');
+      equipmentHeader.className = 'equipment-header';
+
+      // 備品ID（表示専用）
+      const equipmentId = document.createElement('div');
+      equipmentId.className = 'equipment-id';
+      equipmentId.textContent = equipment.id;
+
+      // 備品名
+      const equipmentName = document.createElement('div');
+      equipmentName.className = 'equipment-name';
+      equipmentName.textContent = equipment.name;
+
+      equipmentHeader.append(
+        equipmentId,
+        equipmentName
+      );
+
+      // =========================
+      // 状態変更エリア
+      // =========================
+
+      const statusArea = document.createElement('div');
+      statusArea.className = 'status-area';
+
+      const statusId = `status-${equipment.id}`;
+
+      const statusLabel = document.createElement('label');
+      statusLabel.htmlFor = statusId;
+      statusLabel.textContent = '状態';
+
+      const statusSelect = document.createElement('select');
+      statusSelect.id = statusId;
+      statusSelect.className = 'status-select';
+      statusSelect.dataset.equipmentId = equipment.id;
+
+      const statusOptions = [
+        { value: 'available', text: '利用可' },
+        { value: 'unavailable', text: '利用不可' },
+        { value: 'repair', text: '修理中' }
+      ];
+
+      statusOptions.forEach(optionData => {
+        const option = document.createElement('option');
+
+        option.value = optionData.value;
+        option.textContent = optionData.text;
+        option.selected =
+          equipment.status === optionData.value;
+
+        statusSelect.append(option);
+      });
+
+      statusSelect.classList.add(
+        getStatusClass(equipment.status)
+      );
+
+      statusArea.append(
+        statusLabel,
+        statusSelect
+      );
+
+      // =========================
+      // 削除ボタン
+      // =========================
+
+      const deleteArea = document.createElement('div');
+      deleteArea.className = 'delete-area';
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'delete-btn';
+      deleteBtn.dataset.action = 'delete';
+      deleteBtn.dataset.equipmentId = equipment.id;
+      deleteBtn.textContent = '備品削除';
+
+      deleteArea.append(deleteBtn);
+
+      // =========================
+      // カードに追加
+      // =========================
+
+      card.append(
+        equipmentHeader,
+        statusArea,
+        deleteArea
+      );
+
+      fragment.append(card);
+    });
+
+    equipmentList.append(fragment);
+  }
+
+  // =========================
+  // 状態更新
+  // =========================
+
+  /**
+   * 備品の状態を更新する
+   *
+   * @param {string} id 備品ID
+   * @param {string} status 新しい状態
+   */
+  function updateStatus(id, status) {
+    const equipment = equipments.find(
+      item => item.id === id
+    );
 
     if (!equipment) {
-        return;
+      return;
+    }
+
+    const validStatuses = [
+      'available',
+      'unavailable',
+      'repair'
+    ];
+
+    if (!validStatuses.includes(status)) {
+      return;
     }
 
     equipment.status = status;
@@ -190,187 +344,139 @@ function updateStatus(id, status) {
     saveEquipments();
 
     renderEquipmentList();
+  }
 
-}
+  // =========================
+  // 備品削除
+  // =========================
 
-/* 予約件数取得 */
-function getReservationCount(equipmentId) {
+  /**
+   * 備品を削除する
+   *
+   * @param {string} id 備品ID
+   */
+  function deleteEquipment(id) {
+    const equipment = equipments.find(
+      item => item.id === id
+    );
 
-    const reservationData =
-        localStorage.getItem(
-            'equipmentReservations'
-        );
-
-    if (!reservationData) {
-        return 0;
-    }
-
-    try {
-
-        const reservations =
-            JSON.parse(reservationData);
-
-        return reservations.filter(
-            reservation =>
-                String(reservation.equipmentId) ===
-                String(equipmentId)
-        ).length;
-
-    } catch (error) {
-
-        console.error(
-            '予約データの読み込みに失敗しました',
-            error
-        );
-
-        return 0;
-
-    }
-
-}
-
-/* 予約情報取得 */
-function getReservationInfo(equipmentId) {
-
-    const reservationData =
-        localStorage.getItem(
-            'equipmentReservations'
-        );
-
-    if (!reservationData) {
-        return [];
-    }
-
-    try {
-
-        const reservations =
-            JSON.parse(reservationData);
-
-        return reservations
-            .filter(
-                reservation =>
-                    String(reservation.equipmentId) ===
-                    String(equipmentId)
-            )
-            .map(
-                reservation => ({
-                    borrower:
-                        reservation.borrower,
-                    startDateTime:
-                        reservation.startDateTime,
-                    endDateTime:
-                        reservation.endDateTime
-                })
-            );
-
-    } catch (error) {
-
-        console.error(
-            '予約データの読み込みに失敗しました',
-            error
-        );
-
-        return [];
-
-    }
-
-}
-
-/* 備品削除 */
-function deleteEquipment(id) {
-
-    const equipment =
-        equipments.find(
-            item => item.id === id
-        );
     if (!equipment) {
-        return;
+      return;
     }
-    const reservationCount =
-        getReservationCount(
-            equipment.id
-        );
-    const reservationInfo =
-        getReservationInfo(
-            equipment.id
-        );
-    if (reservationCount > 0) {
-        const reservationList =
-            reservationInfo
-                .map(item =>
-                    `・${item.borrower}
-                       ${formatDateTime(item.startDateTime)}
-                    ～ ${formatDateTime(item.endDateTime)}`
-                )
-                .join('\n\n');
-        alert(
-            `「${equipment.name}」には${reservationCount}件の予約が登録されているため削除できません。\n\n` +
-            `予約一覧:\n\n${reservationList}\n\n` +
-            '予約者へ事情を説明し、\n' +
-            '予約変更または取消を行ってください。'
-        );
-        return;
+
+    // 予約情報を確認
+    const reservationInfo = getReservationInfo(id);
+
+    if (reservationInfo.length > 0) {
+      const reservationList = reservationInfo
+        .map(item => {
+          const departmentName =
+            getDepartmentName(item.departmentId);
+
+          return [
+            `・${departmentName}`,
+            `${formatDateTime(new Date(item.startDateTime))}`,
+            `～ ${formatDateTime(new Date(item.endDateTime))}`
+          ].join('\n');
+        })
+        .join('\n\n');
+
+      alert(
+        `「${equipment.name}」には` +
+        `${reservationInfo.length}件の予約が登録されているため削除できません。\n\n` +
+        `予約一覧:\n\n${reservationList}\n\n` +
+        '予約者へ事情を説明し、\n' +
+        '予約変更または取消を行ってください。'
+      );
+
+      return;
     }
-    if (!confirm('削除しますか？')) {
-        return;
+
+    if (!confirm(
+      `次の備品を削除しますか？\n\n` +
+      `備品ID：${equipment.id}\n` +
+      `備品名：${equipment.name}`
+    )) {
+      return;
     }
-    const index =
-        equipments.findIndex(
-            item => item.id === id
+
+    const index = equipments.findIndex(
+      item => item.id === id
     );
+
     if (index === -1) {
-        return;
+      return;
     }
-    equipments.splice(
-        index,
-        1
-    );
+
+    equipments.splice(index, 1);
 
     saveEquipments();
 
     renderEquipmentList();
+  }
 
-}
+  // =========================
+  // イベント登録
+  // =========================
 
-/* 日付整形 */
-function formatDateTime(dateTimeString) {
+  // 備品追加
+  addBtn.addEventListener('click', addEquipment);
 
-    const date =
-        new Date(dateTimeString);
+  // Enterキーでも備品追加
+  equipmentNameInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      addEquipment();
+    }
+  });
 
-    const year =
-        date.getFullYear();
+  // 備品削除（イベント委譲）
+  equipmentList.addEventListener('click', event => {
+    const target = event.target;
 
-    const month =
-        String(
-            date.getMonth() + 1
-        ).padStart(2, '0');
+    if (!(target instanceof Element)) {
+      return;
+    }
 
-    const day =
-        String(
-            date.getDate()
-        ).padStart(2, '0');
+    const button = target.closest(
+      'button[data-action="delete"]'
+    );
 
-    const hours =
-        String(
-            date.getHours()
-        ).padStart(2, '0');
+    if (!(button instanceof HTMLButtonElement)) {
+      return;
+    }
 
-    const minutes =
-        String(
-            date.getMinutes()
-        ).padStart(2, '0');
+    const id = button.dataset.equipmentId;
 
-    return `${year}/${month}/${day} ${hours}:${minutes}`;
+    if (!id) {
+      return;
+    }
 
-}
+    deleteEquipment(id);
+  });
 
-window.updateStatus =
-    updateStatus;
+  // 状態変更（イベント委譲）
+  equipmentList.addEventListener('change', event => {
+    const target = event.target;
 
-window.deleteEquipment =
-    deleteEquipment;
+    if (!(target instanceof HTMLSelectElement)) {
+      return;
+    }
 
-initializeEquipments();
+    const id = target.dataset.equipmentId;
 
-renderEquipmentList();
+    if (!id) {
+      return;
+    }
+
+    updateStatus(id, target.value);
+  });
+
+  // =========================
+  // 起動
+  // =========================
+
+  initialize();
+  /** @type {HTMLSpanElement} */
+  (document.getElementById('footerSuperviseDepartment')).textContent = getDepartmentName('DEP001');
+
+})();
