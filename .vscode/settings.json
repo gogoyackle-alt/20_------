@@ -1,4 +1,10 @@
 {
   "editor.tabSize": 2,
-  "editor.detectIndentation": false
+  "editor.detectIndentation": false,
+
+  // 保存時に行末の不要な空白を削除
+  "files.trimTrailingWhitespace": true,
+
+  // ファイル末尾に改行を追加
+  "files.insertFinalNewline": true
 }
