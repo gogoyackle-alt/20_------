@@ -9,6 +9,15 @@
 //    }
 //  ]
 
+/**備品データ
+ * @typedef {Object} equipmentData
+ * @property {string} id 備品ID: 'EQ001'
+ * @property {string} name 備品名: '展示パネル'
+ * @property {string} status 備品ステータス: 'available' || 'repair' || 'unavailable'
+ */
+/**備品マスタ
+ * @type {Array<equipmentData>}
+ */
 const EQUIPMENT_MASTER = [
   {
     id: 'EQ001',
@@ -96,3 +105,22 @@ const EQUIPMENT_MASTER = [
     status: 'available'
   }
 ];
+
+/**
+ *  備品マスタをロードする
+ * @returns {Array<equipmentData>} 備品マスタ
+ */
+function getEquipments() {
+    return EQUIPMENT_MASTER;
+}
+
+/**
+ * IDに基づいて備品を取得する
+ * @param {string} id 備品ID
+ * @returns {Object|undefined|null} 備品データ、またはnull
+ */
+function getEquipmentById(id) {
+    return EQUIPMENT_MASTER.find(
+        equipment => equipment.id === id
+    );
+}

@@ -6,8 +6,24 @@ const equipmentIdInput =
 const equipmentNameInput =
     document.getElementById('equipmentName');
 
-const addBtn =
-    document.querySelector('.add-btn');
+// 備品追加ボタン
+(() => {
+  'use strict';
+
+  // 備品貸出管理画面専用の変数
+  const addBtn = document.getElementById('addBtn');
+
+  // 備品貸出管理画面専用の処理
+  function setupAddButton() {
+    if (!(addBtn instanceof HTMLButtonElement)) {
+      throw new Error('備品追加ボタンが見つかりません。');
+    }
+
+    addBtn.addEventListener('click',addEquipment);
+  }
+
+  setupAddButton();
+})();
 
 const equipmentList =
     document.querySelector('.equipment-list');
@@ -354,11 +370,6 @@ window.updateStatus =
 
 window.deleteEquipment =
     deleteEquipment;
-
-addBtn.addEventListener(
-    'click',
-    addEquipment
-);
 
 initializeEquipments();
 

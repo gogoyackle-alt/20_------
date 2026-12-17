@@ -1,0 +1,50 @@
+/* =========================
+   共通CSS
+========================= */
+
+/* 共通カラー・デザイン変数 */
+:root {
+  --primary: #1976d2;
+  --primary-hover: #1565c0;
+
+  --success: #388e3c;
+  --warning: #f57c00;
+  --danger: #d32f2f;
+
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+
+  --text: #333;
+  --text-sub: #666;
+  --text-required: orangered;
+
+  --border: #8496c0;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --radius: 8px;
+
+  /* 利用予定 */
+  --priority-none-bg: #edfcec;
+  --priority-none-text: #0ec74b;
+
+  /* 優先利用 */
+  --priority-earlier-bg: #eef5ff;
+  --priority-earlier-text: #0f4dcb;
+
+  /* 利用調整要 */
+  --priority-later-bg: #fff0f0;
+  --priority-later-text: #d62828;
+}
+
+/* 全要素共通 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 共通フォント */
+body {
+  font-family: 'Yu Gothic', 'Yu Gothic UI', 'Meiryo', sans-serif;
+
+  color: var(--text);
+}

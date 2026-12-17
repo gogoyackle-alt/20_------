@@ -9,6 +9,15 @@
 //  }
 //]
 
+/**部署データ
+ * @typedef {Object} departmentData
+ * @property {string} id 部署ID: 'DEP001'
+ * @property {string} name 部署名: '生涯学習課'
+ * @property {string} status 部署ステータス: 'active' || 'inactive' || 'abolished'
+ */
+/**部署マスタ
+ * @type {Array<departmentData>}
+ */
 const DEPARTMENT_MASTER = [
   {
     id: 'DEP001',
@@ -91,3 +100,40 @@ const DEPARTMENT_MASTER = [
     status: 'active'
   }
 ];
+
+/**
+ *  部署マスタをロードする
+ * @returns {Array<departmentData>} 部署マスタ
+ */
+function getDepartments() {
+    return DEPARTMENT_MASTER;
+}
+
+/**
+ * 部署IDから部署を取得する
+ * @param {string} id 部署ID
+ * @returns {Object|undefined|null} 部署データ、またはnull
+ */
+function getDepartmentById(id) {
+    return DEPARTMENT_MASTER.find(
+        department => department.id === id
+    );
+}
+
+/**
+ * 部署IDから部署名を取得する
+ * @param {string} id 部署ID
+ * @returns {string} 部署名、または空文字列
+ */
+function getDepartmentName(id){
+
+    const department =
+        getDepartments().find(
+            department =>
+                department.id === id
+        );
+
+    return department
+        ? department.name
+        : '';
+}

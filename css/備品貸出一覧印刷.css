@@ -1,0 +1,279 @@
+/* =========================
+   Print
+========================= */
+
+/* 用紙設定 */
+@page {
+  size: A3 landscape;
+  margin: 10mm;
+}
+
+/* 基本設定 */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: sans-serif;
+  font-size: 10px;
+}
+
+/* 印刷タイトル */
+h1 {
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+/* =========================
+   予約カレンダー
+========================= */
+
+/* カレンダー全体 */
+.print-calendar {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* 表の罫線 */
+.print-calendar th,
+.print-calendar td {
+  border: 1px solid #999;
+  padding: 2px;
+}
+
+/* 見出し */
+.print-calendar th {
+  background-color: #eee;
+}
+
+/* 備品名欄：全体幅の20% */
+.print-calendar .equipment-column,
+.print-calendar .equipment-name {
+  width: 20%;
+}
+
+/* 備品名 */
+.print-calendar .equipment-name {
+  text-align: left;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 3px 5px;
+}
+
+/* 日付列 */
+.print-calendar .day-column {
+  text-align: center;
+  font-size: 11px;
+}
+
+/* 予約表示セル */
+.print-calendar .calendar-cell {
+  padding: 3px 0;
+}
+
+/* =========================
+   予約バー配置領域
+========================= */
+
+.print-calendar-track {
+  position: relative;
+  display: grid;
+
+  grid-template-columns:
+    repeat(var(--day-count), minmax(0, 1fr));
+
+  gap: 2px 0;
+
+  /* 日付ごとの縦境界線 */
+  background-image:
+    linear-gradient(
+      to right,
+      #ddd 1px,
+      transparent 1px
+    );
+
+  background-size:
+    calc(100% / var(--day-count)) 100%;
+}
+
+/* =========================
+   予約バー
+========================= */
+
+.print-reservation-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  min-width: 0;
+  padding: 2px 4px;
+
+  border: 1px solid;
+  border-radius: 3px;
+
+  font-size: 10px;
+}
+
+/* バー内の表示内容 */
+.print-reservation-content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  width: max-content;
+  white-space: nowrap;
+}
+
+/* 開始・終了日時 */
+.print-start,
+.print-end {
+  flex-shrink: 0;
+  font-size: 9px;
+}
+
+/* 部署名 */
+.print-department {
+  font-weight: bold;
+}
+
+/* =========================
+   予約優先順位別の色
+========================= */
+
+/* 重複なし */
+.print-reservation-bar.priority-none {
+  background-color: var(--priority-none-bg);
+  color: var(--priority-none-text);
+  border-color: var(--priority-none-text);
+}
+
+/* 重複グループ内の優先予約 */
+.print-reservation-bar.priority-earlier {
+  background-color: var(--priority-earlier-bg);
+  color: var(--priority-earlier-text);
+  border-color: var(--priority-earlier-text);
+}
+
+/* 重複グループ内の後続予約 */
+.print-reservation-bar.priority-later {
+  background-color: var(--priority-later-bg);
+  color: var(--priority-later-text);
+  border-color: var(--priority-later-text);
+}
+
+/* =========================
+   月別表示
+========================= */
+
+/* 月移動ナビゲーション */
+.month-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+
+  padding: 10px;
+  margin-bottom: 15px;
+
+  background-color: #fff;
+  border-bottom: 1px solid #ccc;
+}
+
+.month-navigation a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.month-navigation a:hover {
+  text-decoration: underline;
+}
+
+/* 移動できない月 */
+.month-navigation .disabled {
+  color: #aaa;
+  cursor: default;
+}
+
+/* 月選択 */
+.month-navigation select {
+  padding: 5px 10px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* 月ごとの表示領域 */
+.print-month {
+  margin-bottom: 30px;
+  scroll-margin-top: 60px;
+}
+
+.print-month h2 {
+  margin: 15px 0 10px;
+  padding: 6px 10px;
+  font-size: 16px;
+  text-align: left;
+  background-color: #eee;
+  border-left: 5px solid var(--primary);
+}
+
+/* =========================
+   印刷時の調整
+========================= */
+
+@media print {
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-calendar {
+    width: 100%;
+  }
+
+  /* 月が変わったら必ず改ページ */
+  .print-month + .print-month {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* 表の行がページ途中で分割されるのを防ぐ */
+  .print-calendar tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-calendar-track,
+  .print-reservation-bar {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .month-navigation {
+    display: none;
+  }
+
+  .print-month {
+    margin-bottom: 20px;
+  }
+
+  /* テーブルのヘッダーをページごとに繰り返す */
+  .print-calendar thead {
+    display: table-header-group;
+  }
+
+  /* 月の見出し */
+  .print-calendar .print-month-heading {
+    padding: 6px 10px;
+    font-size: 16px;
+    text-align: left;
+    background-color: #eee;
+    border-left: 5px solid var(--primary);
+  }
+}

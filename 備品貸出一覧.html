@@ -6,14 +6,17 @@
     <meta name="description" content="備品の貸出予約一覧" >
     <meta name="keywords" content="長洲町生涯学習課, 備品貸出予約一覧" >
     <title>備品貸出予約一覧</title>
+    <link rel="stylesheet" href="./css/共通.css" >
     <link rel="stylesheet" href="./css/備品貸出一覧.css" >
-    <!-- jsは非同期でDOMcontentLoaded後 -->
-    <script type='text/javascript' charset="utf-8" defer src="./js/備品マスタ.js"></script>
-    <script type='text/javascript' charset="utf-8" defer src="./js/部署マスタ.js"></script>
-    <script type='text/javascript' charset="utf-8" defer src="./js/備品貸出一覧.js"></script>
+    <!-- jsは非同期でHTMLの解析完了後、DOMContentLoadedイベントが発生する前に、記述順に実行 -->
+    <script defer src="./js/masters/備品マスタ.js"></script>
+    <script defer src="./js/masters/部署マスタ.js"></script>
+    <script defer src="./js/common/strage.js"></script>
+    <script defer src="./js/common/dateUtils.js"></script>
+    <script defer src="./js/予約共通処理.js"></script>
+    <script defer src="./js/備品貸出一覧.js"></script>
   </head>
   <body>
-
   <!-- ヘッダー -->
   <header>
     <div class="left-clear-box">
@@ -27,7 +30,6 @@
       <span id="currentDate"></span>
     </div>
   </header>
-
   <!-- 入力エリア -->
   <section class="control-panel">
     <h2>予約登録</h2>
@@ -39,7 +41,7 @@
       <select
         id="equipmentIdSelect"
         required>
-        <option value="" data-orignal="">選択してください</option>
+        <option value="" data-original="">選択してください</option>
       </select>
     </div>
     <div class="field">
@@ -49,7 +51,7 @@
       <select
         id="departmentIdSelect"
         required>
-        <option value="" data-orignal="">選択してください</option>
+        <option value="" data-original="">選択してください</option>
       </select>
     </div>
     <div class="field">
@@ -59,7 +61,7 @@
       <input
         type="datetime-local"
         id="startDateTimeInput"
-        data-orignal=""
+        data-original=""
         required>
     </div>
     <div class="field">
@@ -69,7 +71,7 @@
       <input
         type="datetime-local"
         id="endDateTimeInput"
-        data-orignal=""
+        data-original=""
         required>
     </div>
     <div class="field memo-field">
@@ -79,19 +81,17 @@
       <textarea
           id="memo"
           rows="3"
-          maxlength="200">
-      </textarea>
+          maxlength="200"></textarea>
     </div>
     <div class="toolbar">
       <button id="addBtn">
         予約を追加
       </button>
-      <button id="printBtn" class="print-btn">
-        印刷
+      <button id="printBtn">
+        管理表印刷
       </button>
     </div>
   </section>
-
   <!-- 集計表示 -->
   <section class="summary-section">
     <h2 class="summary-label">予約状況</h2>
@@ -111,11 +111,10 @@
       </div>
     </div>
   </section>
-
   <!-- 予約一覧 -->
   <section>
     <h2>予約一覧</h2>
-      <P>
+      <p>
         <span class="priority-earlier-note">青：優先利用</span>
         <span class="priority-later-note">赤：利用調整要</span>
         <span class="priority-none-note">緑：利用予定</span>
@@ -126,7 +125,6 @@
       aria-live="polite">
     </div>
   </section>
-
   <!-- フッター -->
   <footer>
       <p>
