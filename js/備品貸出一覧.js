@@ -122,13 +122,14 @@ const duplicateList = /** @type {HTMLDivElement} */ (document.getElementById('du
    * 部署選択肢をセットアップする
    */
   function setupDepartmentSelect() {
-    departmentIdSelect.innerHTML = '<option value="">選択してください</option>';
+    departmentIdSelect.innerHTML =
+      '<option value="">選択してください</option>';
 
-    const departments = getDepartments();
+    const departments = [...getDepartments()]
+      .sort((a, b) => a.id.localeCompare(b.id));
 
     departments.forEach((item) => {
       const option = document.createElement('option');
-
       option.value = item.id;
       option.textContent = item.name;
 
@@ -136,12 +137,13 @@ const duplicateList = /** @type {HTMLDivElement} */ (document.getElementById('du
         option.disabled = true;
 
         let statusLabel = '廃止';
-
         if (item.status === 'inactive') {
-          statusLabel = '一時利用停止';
+          statusLabel = '休止';
         }
+
         option.textContent = `${item.name}（${statusLabel}）`;
       }
+
       departmentIdSelect.appendChild(option);
     });
   }
@@ -859,7 +861,7 @@ function renderEditingRow(editingDraft, overlapInfos) {
   return `
   <tr class="editing-row">
     <td>
-      <input 
+      <input
         type="hidden"
         id="department-${editingDraft.reservationId}"
         value="${editingDraft.departmentId}"

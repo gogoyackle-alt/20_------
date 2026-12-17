@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="部署の管理および部署の追加・削除を行うことができます。" />
+    <meta name="keywords" content="長洲町生涯学習課, 部署管理" />
+
+    <title>部署管理</title>
+
+    <link rel="stylesheet" href="./css/共通.css" />
+    <link rel="stylesheet" href="./css/部署管理.css" />
+
+    <!-- マスタ・共通処理 -->
+    <script defer src="./js/masters/備品マスタ.js"></script>
+    <script defer src="./js/masters/部署マスタ.js"></script>
+    <script defer src="./js/common/strage.js"></script>
+    <script defer src="./js/common/dateUtils.js"></script>
+    <script defer src="./js/予約共通処理.js"></script>
+
+    <!-- 画面固有処理 -->
+    <script defer src="./js/部署管理.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <h1>部署管理</h1>
+    </header>
+
+    <main>
+      <!-- 部署追加 -->
+      <section class="control-panel">
+        <div class="field">
+          <label for="departmentName">新規部署名</label>
+          <input
+            id="departmentName"
+            name="departmentName"
+            type="text"
+            placeholder="例：情報システム課"
+            autocomplete="off"
+          />
+        </div>
+
+        <button id="addBtn" class="add-btn" type="button">＋ 部署追加</button>
+      </section>
+
+      <!-- 部署一覧 -->
+      <section id="departmentList" class="department-list" aria-label="部署一覧"></section>
+    </main>
+
+    <footer>
+      <p class="center-clear-box">
+        お問い合わせ：<span id="footerSuperviseDepartment"></span>
+        （内線 370・371・372）
+      </p>
+    </footer>
+  </body>
+</html>

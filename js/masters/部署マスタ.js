@@ -102,22 +102,46 @@ const DEPARTMENT_MASTER = [
 ];
 
 /**
- *  部署マスタをロードする
+ * 部署マスタを取得する
+ * localStorageに保存データがあれば、そちらを優先する
+ *
  * @returns {Array<departmentData>} 部署マスタ
  */
 function getDepartments() {
-    return DEPARTMENT_MASTER;
+  const savedData = localStorage.getItem(
+    DEPARTMENT_STORAGE_KEY
+  );
+
+  if (savedData) {
+    try {
+      /** @type {Array<departmentData>} */
+      const parsedData = JSON.parse(savedData);
+
+      if (Array.isArray(parsedData)) {
+        return parsedData;
+      }
+    } catch (error) {
+      console.error(
+        '部署マスタの読み込みに失敗しました',
+        error
+      );
+    }
+  }
+
+  // 保存データがなければ初期マスタを返す
+  return DEPARTMENT_MASTER;
 }
 
 /**
  * 部署IDから部署を取得する
+ *
  * @param {string} id 部署ID
- * @returns {Object|undefined|null} 部署データ、またはnull
+ * @returns {departmentData | undefined} 部署データ
  */
 function getDepartmentById(id) {
-    return DEPARTMENT_MASTER.find(
-        department => department.id === id
-    );
+  return getDepartments().find(
+    department => department.id === id
+  );
 }
 
 /**
